@@ -1,0 +1,35 @@
+[09:51:10.621] Namespace(exp_name='3D/lits_t_detta', pretrain='history/deynet_lits/deynet_last_40.pth', checkpoint='', adapter='detta_phase1', tta_lr=1e-05, tta_steps=5, print_time=False, lambda_cls=1.0, lambda_mask=1.0, lambda_att=1.0, lambda_corr=1.0, lambda_dual=1.0, data='3d-ircadb', random_resize=False, isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', ph2_root='/mnt/disk4/namnp/GSTransUNet/PH2/PH2Dataset', ddti_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', lits_root='/mnt/disk4/namnp/GSTransUNet/LITS', ircad_root='/mnt/disk4/namnp/GSTransUNet/3D-IRCADB', lits_empty_frac=0.2, lits_val_mod=10, ircad_liver_only=False, shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', mmwhs_root='/mnt/disk4/namnp/MMWHS/npy', mmwhs_nii_root='/mnt/disk4/namnp/MMWHS/test_nii', ggda_teacher_ema=0.0, noadapt_batchstat=False, montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', sz_val_mod=10, ph2_test=False, num_workers=8, fold=None, w=224, h=224, output_class=2, batch_size=64, label_data=2000, unlabel_data=1320, train_mode='seg+cls+dual', trainable_affine_layers=['ln', 'gn'], no_visualize=True, eval_3d=True, cls_label_source='heuristic', cls_heuristic='fg_ratio', cls_heuristic_threshold=0.5, n_gpu=1, deterministic=1, seed=1234, n_skip=3, vit_name='R50-ViT-B_16', vit_patches_size=16, pretrained_npz='/home/vaipe/hungnc/model/vit_checkpoint/imagenet21k/R50+ViT-B_16.npz', load_imagenet_pretrain=False, eata_e_margin=0.5, eata_d_margin=0.05, eata_fisher_alpha=2000.0, sar_e_margin=0.5, cotta_mt_alpha=0.999, cotta_rst=0.01, cotta_ap=0.7, cotta_num_aug=4, cotta_optimizer='Adam', gda_mode='full', gda_continual=False, gda_lambda_ent=1.0, gda_lambda_corr=1.0, gda_lambda_global=1.0, gda_lambda_view=1.0, gda_lambda_anchor=0.0, gda_ent_thresh=0.5, gda_unc_thresh=10.0, gda_min_fg=0.005, gda_descriptors='all', gda_log_interval=50, ggda_mode='full', ggda_num_aug=4, ggda_gate_skip_thresh=0.1, ggda_gate_u_scale=2.0, ggda_gate_i_scale=1.0, ggda_gate_compat_min=-0.5, ggda_gate_disagree_max=15.0, ggda_gate_gn_min=1e-08, arch='transunet', gda_keep_bn_stats=False, gda_full_params=False, shapedict_online=True, shapedict_noise=0.1, pttea_energy_dir='', pttea_patch_size=14, mixup=0.0, att_loss=0.0, cs_loss=0.0, ac_loss=0.0, ds=0.0, swin=False)
+[09:51:10.621] Start PHASE-1 DeTTA (denoising test-time adaptation).
+[09:51:10.633] Test samples: 2823
+[09:51:11.349] Loading DeY-Net checkpoint from history/deynet_lits/deynet_last_40.pth
+[09:51:11.831] Load DeY-Net Model Finish!
+[09:51:11.831] detta_phase1 trainable affine: ['ln', 'gn']
+[09:51:11.842] TTA params -> total: 112,663,701 | trainable: 78,208 | frozen: 112,585,493
+[09:51:11.842] TTA trainable tensors: 154
+[09:51:11.842] First trainable params: base.transformer.embeddings.hybrid_model.root.gn.weight, base.transformer.embeddings.hybrid_model.root.gn.bias, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn1.weight, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn1.bias, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn2.weight, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn2.bias, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn3.weight, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn3.bias, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn_proj.weight, base.transformer.embeddings.hybrid_model.body.block1.unit1.gn_proj.bias, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn1.weight, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn1.bias, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn2.weight, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn2.bias, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn3.weight, base.transformer.embeddings.hybrid_model.body.block1.unit2.gn3.bias, base.transformer.embeddings.hybrid_model.body.block1.unit3.gn1.weight, base.transformer.embeddings.hybrid_model.body.block1.unit3.gn1.bias, base.transformer.embeddings.hybrid_model.body.block1.unit3.gn2.weight, base.transformer.embeddings.hybrid_model.body.block1.unit3.gn2.bias
+[10:32:16.884] PHASE-1 DeTTA Results:
+[10:32:16.885] SEGMENTATION -> TACC: 0.9383, TDICE: 0.0996, TSEN: 0.0829, TSPE: 0.9809, TJAC: 0.0775
+[10:32:16.885] CLASSIFICATION -> Total acc: -1.0000, Class-1 recall: -1.0000
+[10:35:02.945] ================ 3D VOLUMETRIC (PHASE1-DeTTA) ================
+[10:35:02.945]    vol 1: 3D Dice=0.4195  HD95=68.12px  (129 slices)
+[10:35:02.945]    vol 2: 3D Dice=0.0058  HD95=52.63px  (172 slices)
+[10:35:02.945]    vol 3: 3D Dice=0.0253  HD95=101.99px  (200 slices)
+[10:35:02.945]    vol 4: 3D Dice=0.1821  HD95=26.02px  (91 slices)
+[10:35:02.945]    vol 5: 3D Dice=0.0241  HD95=42.15px  (139 slices)
+[10:35:02.945]    vol 6: 3D Dice=0.1158  HD95=54.95px  (135 slices)
+[10:35:02.945]    vol 7: 3D Dice=0.2750  HD95=57.57px  (151 slices)
+[10:35:02.945]    vol 8: 3D Dice=0.6823  HD95=19.05px  (124 slices)
+[10:35:02.945]    vol 9: 3D Dice=0.0002  HD95=64.59px  (111 slices)
+[10:35:02.945]    vol 10: 3D Dice=0.0052  HD95=58.15px  (122 slices)
+[10:35:02.945]    vol 11: 3D Dice=0.0254  HD95=45.10px  (132 slices)
+[10:35:02.945]    vol 12: 3D Dice=0.4918  HD95=69.19px  (260 slices)
+[10:35:02.945]    vol 13: 3D Dice=0.4128  HD95=52.48px  (122 slices)
+[10:35:02.945]    vol 14: 3D Dice=0.4402  HD95=45.19px  (113 slices)
+[10:35:02.945]    vol 15: 3D Dice=0.5524  HD95=61.01px  (125 slices)
+[10:35:02.945]    vol 16: 3D Dice=0.2283  HD95=72.69px  (155 slices)
+[10:35:02.945]    vol 17: 3D Dice=0.1068  HD95=60.47px  (119 slices)
+[10:35:02.945]    vol 18: 3D Dice=0.0000  HD95=53.47px  (74 slices)
+[10:35:02.945]    vol 19: 3D Dice=0.3456  HD95=60.71px  (124 slices)
+[10:35:02.945]    vol 20: 3D Dice=0.0000  HD95=127.10px  (225 slices)
+[10:35:02.945] PHASE1-DeTTA -> 3D Dice (mean over 20 vols)=0.2169 | HD95 (mean, px@224, isotropic)=59.63 | empty-pred vols=0
+[10:35:02.947] Testing process completed.

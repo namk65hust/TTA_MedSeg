@@ -1,0 +1,30 @@
+[04:02:46.624] Namespace(exp_name='UNET/rel_shen_na1', pretrain='history/UNET/prep_shenzhen/prep_last_50.pth', checkpoint='', adapter='gated_global_descriptor_adaptor', tta_lr=1e-05, tta_steps=5, print_time=False, lambda_cls=1.0, lambda_mask=1.0, lambda_att=1.0, lambda_corr=1.0, lambda_dual=1.0, data='montgomery', random_resize=False, isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', ph2_root='/mnt/disk4/namnp/GSTransUNet/PH2/PH2Dataset', ddti_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', lits_root='/mnt/disk4/namnp/GSTransUNet/LITS', ircad_root='/mnt/disk4/namnp/GSTransUNet/3D-IRCADB', lits_empty_frac=0.2, lits_val_mod=10, ircad_liver_only=True, shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', sz_val_mod=10, ph2_test=False, num_workers=8, fold=None, w=224, h=224, output_class=2, batch_size=64, label_data=2000, unlabel_data=1320, train_mode='seg+cls+dual', trainable_affine_layers=['bn'], no_visualize=True, eval_3d=False, cls_label_source='heuristic', cls_heuristic='fg_ratio', cls_heuristic_threshold=0.5, n_gpu=1, deterministic=1, seed=1234, n_skip=3, vit_name='R50-ViT-B_16', vit_patches_size=16, pretrained_npz='/home/vaipe/hungnc/model/vit_checkpoint/imagenet21k/R50+ViT-B_16.npz', load_imagenet_pretrain=False, eata_e_margin=0.5, eata_d_margin=0.05, eata_fisher_alpha=2000.0, sar_e_margin=0.5, cotta_mt_alpha=0.999, cotta_rst=0.01, cotta_ap=0.7, cotta_num_aug=4, cotta_optimizer='Adam', gda_mode='full', gda_continual=False, gda_lambda_ent=1.0, gda_lambda_corr=1.0, gda_lambda_global=1.0, gda_lambda_view=1.0, gda_lambda_anchor=0.0, gda_ent_thresh=0.5, gda_unc_thresh=10.0, gda_min_fg=0.005, gda_descriptors='all', gda_log_interval=50, ggda_mode='full', ggda_num_aug=1, ggda_gate_skip_thresh=0.1, ggda_gate_u_scale=2.0, ggda_gate_i_scale=1.0, ggda_gate_compat_min=-0.5, ggda_gate_disagree_max=15.0, ggda_gate_gn_min=1e-08, arch='unet', gda_keep_bn_stats=False, mixup=0.0, att_loss=0.0, cs_loss=0.0, ac_loss=0.0, ds=0.0, swin=False)
+[04:02:46.624] Start gated_global_descriptor_adaptor (mode=full, continual=False).
+[04:02:46.625] Test samples: 138
+[04:02:46.945] Loading prepared checkpoint from history/UNET/prep_shenzhen/prep_last_50.pth (arch=unet)
+[04:02:47.011] Loaded prep checkpoint history/UNET/prep_shenzhen/prep_last_50.pth (missing 0, unexpected 0)
+[04:02:47.064] gated_global_descriptor_adaptor gate: heuristic
+[04:02:47.070] TTA params -> total: 66,238,338 | trainable: 55,104 | frozen: 66,183,234
+[04:02:47.070] TTA trainable tensors: 126
+[04:02:47.070] First trainable params: student.base.stem.1.weight, student.base.stem.1.bias, student.base.layer1.0.bn1.weight, student.base.layer1.0.bn1.bias, student.base.layer1.0.bn2.weight, student.base.layer1.0.bn2.bias, student.base.layer1.0.bn3.weight, student.base.layer1.0.bn3.bias, student.base.layer1.0.downsample.1.weight, student.base.layer1.0.downsample.1.bias, student.base.layer1.1.bn1.weight, student.base.layer1.1.bn1.bias, student.base.layer1.1.bn2.weight, student.base.layer1.1.bn2.bias, student.base.layer1.1.bn3.weight, student.base.layer1.1.bn3.bias, student.base.layer1.2.bn1.weight, student.base.layer1.2.bn1.bias, student.base.layer1.2.bn2.weight, student.base.layer1.2.bn2.bias
+[04:03:19.323] [gated-gda] 50 | mode full | skipped 0 | upd 5 | gN 18.454 | Lg 6.013 Lent 0.486 | fg 0.361->0.361 | w[fg_ratio:0.69 centroid:0.00 moments2:0.00 boundary_area:0.81]
+[04:03:51.594] [gated-gda] 100 | mode full | skipped 0 | upd 5 | gN 9.137 | Lg 2.332 Lent 0.460 | fg 0.373->0.373 | w[fg_ratio:0.32 centroid:0.38 moments2:0.57 boundary_area:0.59]
+[04:04:23.782] [gated-gda] 150 | mode full | skipped 0 | upd 5 | gN 6.140 | Lg 1.493 Lent 0.446 | fg 0.371->0.370 | w[fg_ratio:0.31 centroid:0.39 moments2:0.26 boundary_area:0.60]
+[04:04:56.013] [gated-gda] 200 | mode full | skipped 0 | upd 5 | gN 8.816 | Lg 2.011 Lent 0.465 | fg 0.372->0.371 | w[fg_ratio:0.31 centroid:0.35 moments2:0.56 boundary_area:0.54]
+[04:05:28.228] [gated-gda] 250 | mode full | skipped 0 | upd 5 | gN 15.493 | Lg 4.945 Lent 0.438 | fg 0.378->0.378 | w[fg_ratio:0.35 centroid:0.37 moments2:0.55 boundary_area:0.59]
+[04:06:00.518] [gated-gda] 300 | mode full | skipped 0 | upd 5 | gN 8.150 | Lg 1.903 Lent 0.485 | fg 0.366->0.366 | w[fg_ratio:0.35 centroid:0.27 moments2:0.39 boundary_area:0.53]
+[04:06:30.845] [gated-gda] 350 | mode full | skipped 0 | upd 5 | gN 9.926 | Lg 3.700 Lent 0.473 | fg 0.364->0.364 | w[fg_ratio:0.30 centroid:0.62 moments2:0.45 boundary_area:0.48]
+[04:07:03.050] [gated-gda] 400 | mode full | skipped 0 | upd 5 | gN 9.391 | Lg 3.058 Lent 0.453 | fg 0.378->0.378 | w[fg_ratio:0.32 centroid:0.36 moments2:0.48 boundary_area:0.49]
+[04:07:12.110] GATED_GDA Results (mode=full):
+[04:07:12.111] SEGMENTATION -> TACC: 0.9682, TDICE: 0.9321, TSEN: 0.9418, TSPE: 0.9809, TJAC: 0.8800
+[04:07:12.111] CLASSIFICATION -> Total acc: -1.0000, Class-1 recall: -1.0000
+[04:07:12.111] === gated_global_descriptor_adaptor summary (full) ===
+[04:07:12.111] forward-calls 414 | skipped(no-update) 0 | mean updates/call 5.00 | runtime/call 0.583s
+[04:07:12.111] mean sel-pixel 0.1776 | mean grad-norm 9.51204 | mean drift ||θ-θsrc|| 0.01146
+[04:07:12.111] mean losses -> L_global 3.0135 L_entropy 0.4624 L_corr 0.0558 L_view 0.0087
+[04:07:12.111] pre/post fg 0.3716->0.3715 | pre/post entropy 0.5330->0.5328
+[04:07:12.111]   descriptor fg_ratio      -> w 0.334 | unc 0.059 instab 0.071 disagree 2.70 gradN 28.0138 gradCompat -0.262
+[04:07:12.111]   descriptor centroid      -> w 0.402 | unc 0.063 instab 0.024 disagree 0.29 gradN 0.6995 gradCompat -0.124
+[04:07:12.111]   descriptor moments2      -> w 0.358 | unc 0.069 instab 0.850 disagree 0.14 gradN 0.1171 gradCompat +0.153
+[04:07:12.111]   descriptor boundary_area -> w 0.544 | unc 0.059 instab 0.115 disagree 0.83 gradN 1.0277 gradCompat +0.252
+[04:07:12.111] Testing process completed.

@@ -1,0 +1,6 @@
+[08:08:52.766] Namespace(checkpoint='history/UNET/shenzhen/last_epoch_80.pth', data='montgomery', exp_name='UNET/noadapt_shenzhen_to_montgomery', no_visualize=True, ph2_root='/mnt/disk4/namnp/GSTransUNet/PH2/PH2Dataset', ddti_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1', montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_split='all', fold=None, ph2_test=False, w=224, h=224, output_class=2, num_workers=8, deterministic=1, seed=1234)
+[08:08:52.766] UNet Phase-1 NO-ADAPT eval on montgomery (ckpt history/UNET/shenzhen/last_epoch_80.pth)
+[08:08:52.767] Test samples: 138
+[08:08:53.052] Loaded UNet checkpoint history/UNET/shenzhen/last_epoch_80.pth (missing 0, unexpected 0)
+[08:08:56.155] UNET-NOADAPT montgomery -> Dice 0.8815 | JAC 0.7922 | ACC 0.9463 | SEN 0.7951 | SPE 0.9987
+[08:08:56.155] Testing process completed.

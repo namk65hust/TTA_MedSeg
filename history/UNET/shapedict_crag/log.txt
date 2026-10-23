@@ -1,0 +1,63 @@
+[15:58:58.147] Namespace(data='crag', stage1_pth='history/UNET/crag/last_epoch_80.pth', random_resize=False, isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', sz_val_mod=10, w=224, h=224, output_class=2, batch_size=8, num_workers=8, K=48, dict_res=96, max_masks=1500, dl_iter=200, relearn_dict=False, base_lr=0.001, beta=5.0, epoch=50, deterministic=1, seed=1234, print_interval=20)
+[15:58:58.205] train batches: 22
+[15:58:58.205] collecting source masks @res 96 (<= 1500) ...
+[15:59:16.794] dictionary learning: K=48 lambda=0.01250 on 173 masks ...
+[15:59:31.493] saved dictionary /home/vaipe/hungnc/Exp-TransUNet/history/UNET/shapedict_crag/dictionary.npy (48, 9216)
+[15:59:32.295] UNet stage-1 warm-start: history/UNET/crag/last_epoch_80.pth (missing 0, unexpected 0)
+[15:59:34.792] it 20 | total 1.3039 seg 0.3499(ce 0.502 dc 0.198) regress 0.1908
+[15:59:36.823] it 40 | total 1.5486 seg 0.2450(ce 0.360 dc 0.130) regress 0.2607
+[15:59:38.908] it 60 | total 1.9573 seg 0.2212(ce 0.328 dc 0.114) regress 0.3472
+[15:59:41.094] it 80 | total 1.9038 seg 0.2468(ce 0.361 dc 0.133) regress 0.3314
+[15:59:43.205] it 100 | total 1.5562 seg 0.1851(ce 0.278 dc 0.093) regress 0.2742
+[15:59:45.274] it 120 | total 1.2408 seg 0.2552(ce 0.376 dc 0.135) regress 0.1971
+[15:59:47.415] it 140 | total 1.2706 seg 0.2213(ce 0.330 dc 0.112) regress 0.2098
+[15:59:49.570] it 160 | total 0.9636 seg 0.2369(ce 0.352 dc 0.122) regress 0.1454
+[15:59:51.636] it 180 | total 1.2383 seg 0.1740(ce 0.262 dc 0.086) regress 0.2129
+[15:59:53.741] it 200 | total 1.3355 seg 0.2291(ce 0.337 dc 0.122) regress 0.2213
+[15:59:55.405] it 220 | total 1.1673 seg 0.1701(ce 0.254 dc 0.086) regress 0.1994
+[15:59:57.499] it 240 | total 1.3390 seg 0.2544(ce 0.388 dc 0.121) regress 0.2169
+[15:59:59.677] it 260 | total 1.6493 seg 0.2094(ce 0.311 dc 0.108) regress 0.2880
+[16:00:01.752] it 280 | total 0.8079 seg 0.1374(ce 0.209 dc 0.065) regress 0.1341
+[16:00:03.803] it 300 | total 1.6710 seg 0.1907(ce 0.285 dc 0.096) regress 0.2961
+[16:00:05.903] it 320 | total 0.8226 seg 0.2088(ce 0.309 dc 0.108) regress 0.1228
+[16:00:07.882] it 340 | total 1.2391 seg 0.1492(ce 0.225 dc 0.073) regress 0.2180
+[16:00:09.963] it 360 | total 0.8131 seg 0.1585(ce 0.240 dc 0.077) regress 0.1309
+[16:00:12.060] it 380 | total 1.8862 seg 0.3595(ce 0.526 dc 0.193) regress 0.3053
+[16:00:13.727] it 400 | total 0.8978 seg 0.1176(ce 0.181 dc 0.055) regress 0.1561
+[16:00:15.727] it 420 | total 0.8053 seg 0.2228(ce 0.330 dc 0.116) regress 0.1165
+[16:00:17.265] it 440 | total 1.0617 seg 0.2211(ce 0.325 dc 0.117) regress 0.1681
+[16:00:19.416] it 460 | total 1.0496 seg 0.2116(ce 0.314 dc 0.109) regress 0.1676
+[16:00:21.541] it 480 | total 0.7929 seg 0.2109(ce 0.312 dc 0.110) regress 0.1164
+[16:00:23.628] it 500 | total 0.7979 seg 0.1242(ce 0.189 dc 0.060) regress 0.1348
+[16:00:25.635] it 520 | total 0.8398 seg 0.1197(ce 0.183 dc 0.056) regress 0.1440
+[16:00:27.706] it 540 | total 1.0214 seg 0.1807(ce 0.271 dc 0.090) regress 0.1681
+[16:00:29.777] it 560 | total 1.2340 seg 0.2965(ce 0.446 dc 0.147) regress 0.1875
+[16:00:31.968] it 580 | total 0.7396 seg 0.2219(ce 0.331 dc 0.113) regress 0.1035
+[16:00:33.968] it 600 | total 0.7268 seg 0.1525(ce 0.227 dc 0.078) regress 0.1149
+[16:00:35.969] it 620 | total 0.8323 seg 0.1352(ce 0.204 dc 0.066) regress 0.1394
+[16:00:38.075] it 640 | total 0.8068 seg 0.1235(ce 0.188 dc 0.059) regress 0.1367
+[16:00:39.672] it 660 | total 0.8558 seg 0.2397(ce 0.354 dc 0.125) regress 0.1232
+[16:00:41.742] it 680 | total 0.6771 seg 0.1486(ce 0.226 dc 0.071) regress 0.1057
+[16:00:43.875] it 700 | total 0.5681 seg 0.1106(ce 0.168 dc 0.053) regress 0.0915
+[16:00:46.008] it 720 | total 0.8596 seg 0.1320(ce 0.197 dc 0.067) regress 0.1455
+[16:00:48.274] it 740 | total 0.6081 seg 0.1086(ce 0.165 dc 0.052) regress 0.0999
+[16:00:50.295] it 760 | total 0.9113 seg 0.1132(ce 0.172 dc 0.055) regress 0.1596
+[16:00:51.958] it 780 | total 0.7296 seg 0.1356(ce 0.205 dc 0.066) regress 0.1188
+[16:00:53.788] it 800 | total 0.6480 seg 0.1284(ce 0.195 dc 0.062) regress 0.1039
+[16:00:55.844] it 820 | total 0.4835 seg 0.1072(ce 0.163 dc 0.051) regress 0.0753
+[16:00:57.985] it 840 | total 0.5881 seg 0.1748(ce 0.265 dc 0.084) regress 0.0827
+[16:01:00.024] it 860 | total 0.4303 seg 0.0867(ce 0.133 dc 0.040) regress 0.0687
+[16:01:01.584] it 880 | total 1.4187 seg 0.2786(ce 0.406 dc 0.151) regress 0.2280
+[16:01:03.622] it 900 | total 0.5852 seg 0.1267(ce 0.191 dc 0.062) regress 0.0917
+[16:01:05.811] it 920 | total 0.5836 seg 0.1274(ce 0.192 dc 0.063) regress 0.0912
+[16:01:07.944] it 940 | total 0.6389 seg 0.1082(ce 0.164 dc 0.052) regress 0.1061
+[16:01:10.112] it 960 | total 1.1693 seg 0.2396(ce 0.358 dc 0.122) regress 0.1859
+[16:01:12.161] it 980 | total 0.5691 seg 0.1460(ce 0.220 dc 0.072) regress 0.0846
+[16:01:14.378] it 1000 | total 0.4225 seg 0.0960(ce 0.146 dc 0.046) regress 0.0653
+[16:01:16.516] it 1020 | total 0.7969 seg 0.1433(ce 0.217 dc 0.070) regress 0.1307
+[16:01:18.512] it 1040 | total 0.4543 seg 0.1298(ce 0.196 dc 0.064) regress 0.0649
+[16:01:20.731] it 1060 | total 0.6403 seg 0.0881(ce 0.134 dc 0.042) regress 0.1104
+[16:01:22.774] it 1080 | total 0.3955 seg 0.0655(ce 0.101 dc 0.030) regress 0.0660
+[16:01:24.335] it 1100 | total 0.9730 seg 0.1746(ce 0.265 dc 0.084) regress 0.1597
+[16:01:24.443] saved /home/vaipe/hungnc/Exp-TransUNet/history/UNET/shapedict_crag/shapedict_last_50.pth
+[16:01:24.443] Done.

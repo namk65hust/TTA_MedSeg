@@ -1,0 +1,90 @@
+[22:33:30.210] Namespace(exp_name='3D/mmwhs_t_gdaabl2_m1', pretrain='history/prep_mmwhs_mr_p1init/prep_last_50.pth', checkpoint='', adapter='gated_global_descriptor_adaptor', tta_lr=1e-05, tta_steps=5, print_time=False, lambda_cls=1.0, lambda_mask=1.0, lambda_att=1.0, lambda_corr=1.0, lambda_dual=1.0, data='mmwhs_ct3d', random_resize=False, isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', ph2_root='/mnt/disk4/namnp/GSTransUNet/PH2/PH2Dataset', ddti_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', lits_root='/mnt/disk4/namnp/GSTransUNet/LITS', ircad_root='/mnt/disk4/namnp/GSTransUNet/3D-IRCADB', lits_empty_frac=0.2, lits_val_mod=10, ircad_liver_only=False, shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', mmwhs_root='/mnt/disk4/namnp/MMWHS/npy', mmwhs_nii_root='/mnt/disk4/namnp/MMWHS/test_nii', ggda_teacher_ema=0.0, ggda_no_gate=False, gda_byol=False, gda_byol_momentum=0.99, gda_byol_hidden=32, gda_byol_teacher_anchor=0.01, noadapt_batchstat=False, montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', sz_val_mod=10, ph2_test=False, num_workers=8, fold=None, w=224, h=224, output_class=2, batch_size=64, label_data=2000, unlabel_data=1320, train_mode='seg+cls+dual', trainable_affine_layers=['ln', 'gn'], no_visualize=True, eval_3d=True, tta_batch_slices=1, cls_label_source='heuristic', cls_heuristic='fg_ratio', cls_heuristic_threshold=0.5, n_gpu=1, deterministic=1, seed=1234, n_skip=3, vit_name='R50-ViT-B_16', vit_patches_size=16, pretrained_npz='/home/vaipe/namnp/model/vit_checkpoint/imagenet21k/R50+ViT-B_16.npz', load_imagenet_pretrain=False, eata_e_margin=0.5, eata_d_margin=0.05, eata_fisher_alpha=2000.0, sar_e_margin=0.5, cotta_mt_alpha=0.999, cotta_rst=0.01, cotta_ap=0.7, cotta_num_aug=4, cotta_optimizer='Adam', gda_mode='full', gda_continual=False, gda_lambda_ent=1.0, gda_lambda_corr=1.0, gda_lambda_global=1.0, gda_lambda_view=1.0, gda_lambda_anchor=0.0, gda_ent_thresh=0.5, gda_unc_thresh=10.0, gda_min_fg=0.005, gda_descriptors='all', gda_log_interval=50, ggda_mode='full', ggda_num_aug=1, ggda_gate_skip_thresh=0.1, ggda_gate_u_scale=2.0, ggda_gate_i_scale=1.0, ggda_gate_compat_min=-0.5, ggda_gate_disagree_max=15.0, ggda_gate_gn_min=1e-08, arch='transunet', gda_keep_bn_stats=False, gda_full_params=False, shapedict_online=True, shapedict_noise=0.1, pttea_energy_dir='', pttea_patch_size=14, mixup=0.0, att_loss=0.0, cs_loss=0.0, ac_loss=0.0, ds=0.0, swin=False)
+[22:33:30.210] Start gated_global_descriptor_adaptor (mode=full, continual=False).
+[22:34:43.235] Test samples: 1024
+[22:34:44.326] Loading prepared checkpoint from history/prep_mmwhs_mr_p1init/prep_last_50.pth (arch=transunet)
+[22:34:45.502] Loaded prep checkpoint history/prep_mmwhs_mr_p1init/prep_last_50.pth (missing 0, unexpected 0)
+[22:34:45.536] gated-gda trainable params: 154 tensors (norm-affine mode)
+[22:34:45.782] gated_global_descriptor_adaptor gate: heuristic | teacher: frozen
+[22:34:45.792] TTA params -> total: 211,088,002 | trainable: 78,208 | frozen: 211,009,794
+[22:34:45.792] TTA trainable tensors: 154
+[22:34:45.792] First trainable params: student.base.transformer.embeddings.hybrid_model.root.gn.weight, student.base.transformer.embeddings.hybrid_model.root.gn.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn1.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn1.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn2.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn2.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn3.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn3.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn_proj.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit1.gn_proj.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn1.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn1.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn2.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn2.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn3.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit2.gn3.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit3.gn1.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit3.gn1.bias, student.base.transformer.embeddings.hybrid_model.body.block1.unit3.gn2.weight, student.base.transformer.embeddings.hybrid_model.body.block1.unit3.gn2.bias
+[22:35:31.728] [gated-gda] 50 | mode full | skipped 0 | upd 5 | gN 11.900 | Lg 16.287 Lent 0.493 | fg 0.209->0.209 | w[fg_ratio:0.44 centroid:0.54 moments2:0.53 boundary_area:0.54]
+[22:36:16.763] [gated-gda] 100 | mode full | skipped 0 | upd 5 | gN 7.091 | Lg 8.730 Lent 0.493 | fg 0.214->0.215 | w[fg_ratio:0.26 centroid:0.66 moments2:0.68 boundary_area:0.70]
+[22:37:01.865] [gated-gda] 150 | mode full | skipped 0 | upd 5 | gN 1.838 | Lg 6.065 Lent 0.491 | fg 0.226->0.226 | w[fg_ratio:0.35 centroid:0.62 moments2:0.60 boundary_area:0.62]
+[22:37:47.236] [gated-gda] 200 | mode full | skipped 0 | upd 5 | gN 10.581 | Lg 3.660 Lent 0.475 | fg 0.274->0.273 | w[fg_ratio:0.26 centroid:0.63 moments2:0.65 boundary_area:0.63]
+[22:38:32.622] [gated-gda] 250 | mode full | skipped 0 | upd 5 | gN 9.319 | Lg 3.703 Lent 0.469 | fg 0.297->0.301 | w[fg_ratio:0.00 centroid:0.66 moments2:0.79 boundary_area:0.79]
+[22:39:18.092] [gated-gda] 300 | mode full | skipped 0 | upd 5 | gN 51.973 | Lg 5.398 Lent 0.482 | fg 0.265->0.273 | w[fg_ratio:0.00 centroid:0.00 moments2:0.36 boundary_area:0.39]
+[22:40:02.844] [gated-gda] 350 | mode full | skipped 1 | upd 5 | gN 11.844 | Lg 1.619 Lent 0.478 | fg 0.293->0.295 | w[fg_ratio:0.00 centroid:0.69 moments2:0.61 boundary_area:0.60]
+[22:40:47.621] [gated-gda] 400 | mode full | skipped 1 | upd 5 | gN 20.143 | Lg 1.542 Lent 0.477 | fg 0.300->0.303 | w[fg_ratio:0.00 centroid:0.75 moments2:0.81 boundary_area:0.67]
+[22:41:32.917] [gated-gda] 450 | mode full | skipped 1 | upd 5 | gN 2.507 | Lg 1.741 Lent 0.472 | fg 0.306->0.308 | w[fg_ratio:0.00 centroid:0.75 moments2:0.65 boundary_area:0.36]
+[22:42:19.802] [gated-gda] 500 | mode full | skipped 1 | upd 5 | gN 20.585 | Lg 13.099 Lent 0.497 | fg 0.203->0.204 | w[fg_ratio:0.21 centroid:0.69 moments2:0.60 boundary_area:0.61]
+[22:43:07.144] [gated-gda] 550 | mode full | skipped 1 | upd 5 | gN 4.768 | Lg 46.878 Lent 0.496 | fg 0.201->0.201 | w[fg_ratio:0.60 centroid:0.49 moments2:0.43 boundary_area:0.66]
+[22:43:54.555] [gated-gda] 600 | mode full | skipped 1 | upd 5 | gN 2.690 | Lg 43.993 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.48 centroid:0.44 moments2:0.48 boundary_area:0.57]
+[22:44:41.984] [gated-gda] 650 | mode full | skipped 1 | upd 5 | gN 2.925 | Lg 36.107 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.59 centroid:0.50 moments2:0.30 boundary_area:0.65]
+[22:45:29.366] [gated-gda] 700 | mode full | skipped 1 | upd 5 | gN 1.279 | Lg 42.322 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.30 centroid:0.36 moments2:0.36 boundary_area:0.52]
+[22:46:15.640] [gated-gda] 750 | mode full | skipped 1 | upd 5 | gN 1.338 | Lg 41.941 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.71 centroid:0.42 moments2:0.58 boundary_area:0.51]
+[22:47:02.284] [gated-gda] 800 | mode full | skipped 1 | upd 5 | gN 4.163 | Lg 57.604 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.49 centroid:0.49 moments2:0.57 boundary_area:0.74]
+[22:47:48.911] [gated-gda] 850 | mode full | skipped 1 | upd 5 | gN 5.443 | Lg 48.745 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.51 centroid:0.51 moments2:0.40 boundary_area:0.57]
+[22:48:35.499] [gated-gda] 900 | mode full | skipped 1 | upd 5 | gN 1.381 | Lg 38.508 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.54 centroid:0.53 moments2:0.53 boundary_area:0.47]
+[22:49:22.143] [gated-gda] 950 | mode full | skipped 1 | upd 5 | gN 2.181 | Lg 24.563 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.69 centroid:0.48 moments2:0.74 boundary_area:0.70]
+[22:50:02.560] [gated-gda] 1000 | mode full | skipped 1 | upd 5 | gN 1.409 | Lg 19.573 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.49 centroid:0.49 moments2:0.54 boundary_area:0.61]
+[22:50:49.118] [gated-gda] 1050 | mode full | skipped 1 | upd 5 | gN 14.759 | Lg 12.698 Lent 0.491 | fg 0.211->0.211 | w[fg_ratio:0.23 centroid:0.60 moments2:0.49 boundary_area:0.53]
+[22:51:35.490] [gated-gda] 1100 | mode full | skipped 1 | upd 5 | gN 6.240 | Lg 1.323 Lent 0.478 | fg 0.250->0.252 | w[fg_ratio:0.00 centroid:0.90 moments2:0.88 boundary_area:0.00]
+[22:52:22.143] [gated-gda] 1150 | mode full | skipped 1 | upd 5 | gN 2.947 | Lg 1.272 Lent 0.474 | fg 0.263->0.264 | w[fg_ratio:0.00 centroid:0.53 moments2:0.75 boundary_area:0.60]
+[22:53:08.624] [gated-gda] 1200 | mode full | skipped 1 | upd 5 | gN 8.012 | Lg 1.185 Lent 0.469 | fg 0.294->0.296 | w[fg_ratio:0.00 centroid:0.67 moments2:0.04 boundary_area:0.51]
+[22:53:55.240] [gated-gda] 1250 | mode full | skipped 1 | upd 5 | gN 24.932 | Lg 3.771 Lent 0.479 | fg 0.277->0.279 | w[fg_ratio:0.00 centroid:0.69 moments2:0.51 boundary_area:0.62]
+[22:54:41.844] [gated-gda] 1300 | mode full | skipped 1 | upd 5 | gN 10.634 | Lg 12.930 Lent 0.497 | fg 0.203->0.203 | w[fg_ratio:0.33 centroid:0.55 moments2:0.50 boundary_area:0.55]
+[22:55:27.935] [gated-gda] 1350 | mode full | skipped 1 | upd 5 | gN 2.425 | Lg 54.208 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.65 centroid:0.44 moments2:0.38 boundary_area:0.70]
+[22:56:13.634] [gated-gda] 1400 | mode full | skipped 1 | upd 5 | gN 2.269 | Lg 35.826 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.30 centroid:0.26 moments2:0.29 boundary_area:0.54]
+[22:56:59.351] [gated-gda] 1450 | mode full | skipped 1 | upd 5 | gN 0.883 | Lg 42.384 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.50 centroid:0.57 moments2:0.53 boundary_area:0.56]
+[22:57:45.827] [gated-gda] 1500 | mode full | skipped 1 | upd 5 | gN 1.157 | Lg 46.164 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.39 centroid:0.46 moments2:0.44 boundary_area:0.67]
+[22:58:32.385] [gated-gda] 1550 | mode full | skipped 1 | upd 5 | gN 3.161 | Lg 51.009 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.60 centroid:0.68 moments2:0.58 boundary_area:0.66]
+[22:59:18.245] [gated-gda] 1600 | mode full | skipped 1 | upd 5 | gN 1.299 | Lg 7.703 Lent 0.481 | fg 0.240->0.240 | w[fg_ratio:0.28 centroid:0.65 moments2:0.67 boundary_area:0.69]
+[23:00:02.595] [gated-gda] 1650 | mode full | skipped 1 | upd 5 | gN 2.001 | Lg 2.499 Lent 0.484 | fg 0.238->0.239 | w[fg_ratio:0.00 centroid:0.75 moments2:0.82 boundary_area:0.59]
+[23:00:45.008] [gated-gda] 1700 | mode full | skipped 1 | upd 5 | gN 1.102 | Lg 1.274 Lent 0.476 | fg 0.264->0.265 | w[fg_ratio:0.00 centroid:0.39 moments2:0.69 boundary_area:0.33]
+[23:01:32.293] [gated-gda] 1750 | mode full | skipped 1 | upd 5 | gN 40.839 | Lg 5.865 Lent 0.479 | fg 0.257->0.261 | w[fg_ratio:0.00 centroid:0.90 moments2:0.68 boundary_area:0.00]
+[23:02:19.531] [gated-gda] 1800 | mode full | skipped 1 | upd 5 | gN 1.572 | Lg 15.925 Lent 0.489 | fg 0.231->0.231 | w[fg_ratio:0.41 centroid:0.37 moments2:0.46 boundary_area:0.52]
+[23:03:06.819] [gated-gda] 1850 | mode full | skipped 1 | upd 5 | gN 15.352 | Lg 2.139 Lent 0.488 | fg 0.250->0.257 | w[fg_ratio:0.00 centroid:0.83 moments2:0.79 boundary_area:0.00]
+[23:03:54.169] [gated-gda] 1900 | mode full | skipped 1 | upd 5 | gN 17.532 | Lg 3.757 Lent 0.482 | fg 0.269->0.273 | w[fg_ratio:0.00 centroid:0.79 moments2:0.78 boundary_area:0.51]
+[23:04:41.528] [gated-gda] 1950 | mode full | skipped 1 | upd 5 | gN 48.848 | Lg 4.757 Lent 0.494 | fg 0.224->0.226 | w[fg_ratio:0.00 centroid:0.73 moments2:0.72 boundary_area:0.73]
+[23:05:28.858] [gated-gda] 2000 | mode full | skipped 1 | upd 5 | gN 9.188 | Lg 13.120 Lent 0.495 | fg 0.213->0.214 | w[fg_ratio:0.36 centroid:0.51 moments2:0.54 boundary_area:0.65]
+[23:06:16.303] [gated-gda] 2050 | mode full | skipped 1 | upd 5 | gN 1.876 | Lg 32.387 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.53 centroid:0.54 moments2:0.44 boundary_area:0.66]
+[23:07:03.520] [gated-gda] 2100 | mode full | skipped 1 | upd 5 | gN 1.363 | Lg 50.992 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.67 centroid:0.37 moments2:0.59 boundary_area:0.64]
+[23:07:50.914] [gated-gda] 2150 | mode full | skipped 1 | upd 5 | gN 64.526 | Lg 19.326 Lent 0.497 | fg 0.203->0.204 | w[fg_ratio:0.13 centroid:0.69 moments2:0.45 boundary_area:0.52]
+[23:08:38.341] [gated-gda] 2200 | mode full | skipped 1 | upd 5 | gN 4.649 | Lg 47.486 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.71 centroid:0.58 moments2:0.38 boundary_area:0.55]
+[23:09:20.535] [gated-gda] 2250 | mode full | skipped 1 | upd 5 | gN 1.162 | Lg 48.039 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.56 centroid:0.42 moments2:0.63 boundary_area:0.65]
+[23:10:07.858] [gated-gda] 2300 | mode full | skipped 1 | upd 5 | gN 1.631 | Lg 63.274 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.69 centroid:0.72 moments2:0.56 boundary_area:0.75]
+[23:10:55.353] [gated-gda] 2350 | mode full | skipped 1 | upd 5 | gN 2.400 | Lg 48.722 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.64 centroid:0.55 moments2:0.59 boundary_area:0.58]
+[23:11:42.746] [gated-gda] 2400 | mode full | skipped 1 | upd 5 | gN 1.891 | Lg 50.075 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.51 centroid:0.51 moments2:0.59 boundary_area:0.56]
+[23:12:30.150] [gated-gda] 2450 | mode full | skipped 1 | upd 5 | gN 2.319 | Lg 37.199 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.46 centroid:0.24 moments2:0.49 boundary_area:0.59]
+[23:13:17.625] [gated-gda] 2500 | mode full | skipped 1 | upd 5 | gN 1.070 | Lg 17.444 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.70 centroid:0.59 moments2:0.45 boundary_area:0.73]
+[23:14:05.006] [gated-gda] 2550 | mode full | skipped 1 | upd 5 | gN 10.012 | Lg 13.248 Lent 0.496 | fg 0.204->0.204 | w[fg_ratio:0.42 centroid:0.64 moments2:0.54 boundary_area:0.57]
+[23:14:52.448] [gated-gda] 2600 | mode full | skipped 1 | upd 5 | gN 14.931 | Lg 9.632 Lent 0.485 | fg 0.230->0.232 | w[fg_ratio:0.00 centroid:0.90 moments2:0.62 boundary_area:0.57]
+[23:15:38.444] [gated-gda] 2650 | mode full | skipped 1 | upd 5 | gN 5.835 | Lg 4.637 Lent 0.473 | fg 0.254->0.255 | w[fg_ratio:0.00 centroid:0.84 moments2:0.63 boundary_area:0.82]
+[23:16:25.837] [gated-gda] 2700 | mode full | skipped 1 | upd 5 | gN 11.716 | Lg 10.610 Lent 0.488 | fg 0.237->0.240 | w[fg_ratio:0.26 centroid:0.69 moments2:0.55 boundary_area:0.68]
+[23:17:13.169] [gated-gda] 2750 | mode full | skipped 1 | upd 5 | gN 47.246 | Lg 11.640 Lent 0.495 | fg 0.211->0.212 | w[fg_ratio:0.14 centroid:0.61 moments2:0.28 boundary_area:0.47]
+[23:18:00.674] [gated-gda] 2800 | mode full | skipped 1 | upd 5 | gN 1.223 | Lg 30.089 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.38 centroid:0.43 moments2:0.37 boundary_area:0.58]
+[23:18:47.983] [gated-gda] 2850 | mode full | skipped 1 | upd 5 | gN 0.772 | Lg 23.724 Lent 0.496 | fg 0.203->0.203 | w[fg_ratio:0.56 centroid:0.46 moments2:0.56 boundary_area:0.50]
+[23:19:29.300] [gated-gda] 2900 | mode full | skipped 1 | upd 5 | gN 1.617 | Lg 33.194 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.49 centroid:0.44 moments2:0.54 boundary_area:0.46]
+[23:20:16.830] [gated-gda] 2950 | mode full | skipped 1 | upd 5 | gN 1.579 | Lg 51.667 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.47 centroid:0.43 moments2:0.54 boundary_area:0.76]
+[23:21:04.182] [gated-gda] 3000 | mode full | skipped 1 | upd 5 | gN 1.624 | Lg 47.988 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.83 centroid:0.66 moments2:0.73 boundary_area:0.55]
+[23:21:51.591] [gated-gda] 3050 | mode full | skipped 1 | upd 5 | gN 1.528 | Lg 27.467 Lent 0.497 | fg 0.201->0.201 | w[fg_ratio:0.25 centroid:0.27 moments2:0.26 boundary_area:0.38]
+[23:22:12.519] GATED_GDA Results (mode=full):
+[23:22:12.519] SEGMENTATION -> TACC: 0.9540, TDICE: 0.1940, TSEN: 0.1824, TSPE: 0.9940, TJAC: 0.1550
+[23:22:12.519] CLASSIFICATION -> Total acc: -1.0000, Class-1 recall: -1.0000
+[23:22:12.519] === gated_global_descriptor_adaptor summary (full) ===
+[23:22:12.519] forward-calls 3072 | skipped(no-update) 1 | mean updates/call 5.00 | runtime/call 0.865s
+[23:22:12.520] mean sel-pixel 0.1684 | mean grad-norm 9.97277 | mean drift ||θ-θsrc|| 0.01228
+[23:22:12.520] mean losses -> L_global 24.3995 L_entropy 0.4914 L_corr 0.0414 L_view 0.0031
+[23:22:12.520] pre/post fg 0.2206->0.2214 | pre/post entropy 0.5025->0.5024
+[23:22:12.520]   descriptor fg_ratio      -> w 0.333 | unc 0.050 instab 0.214 disagree 3.60 gradN 35.6573 gradCompat -0.050
+[23:22:12.520]   descriptor centroid      -> w 0.577 | unc 0.050 instab 0.037 disagree 1.71 gradN 8.3863 gradCompat +0.226
+[23:22:12.520]   descriptor moments2      -> w 0.525 | unc 0.050 instab 0.295 disagree 0.98 gradN 2.1017 gradCompat +0.317
+[23:22:12.520]   descriptor boundary_area -> w 0.598 | unc 0.055 instab 0.077 disagree 4.43 gradN 10.0642 gradCompat +0.326
+[23:22:27.287] ================ 3D VOLUMETRIC (PREP-GATED-GDA) ================
+[23:22:27.287]    vol ct1003: 3D Dice=0.5920  HD95=24.33px  (256 slices)
+[23:22:27.287]    vol ct1008: 3D Dice=0.7260  HD95=21.31px  (256 slices)
+[23:22:27.287]    vol ct1014: 3D Dice=0.2989  HD95=33.44px  (256 slices)
+[23:22:27.287]    vol ct1019: 3D Dice=0.4190  HD95=36.40px  (256 slices)
+[23:22:27.287] PREP-GATED-GDA -> 3D Dice (mean over 4 vols)=0.5090 | HD95 (mean, px@224, isotropic)=28.87 | empty-pred vols=0
+[23:22:27.287] Testing process completed.

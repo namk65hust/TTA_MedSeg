@@ -1,0 +1,6 @@
+[08:08:38.419] Namespace(checkpoint='history/UNET/tn3k/last_epoch_80.pth', data='ddti', exp_name='UNET/noadapt_tn3k_to_ddti', no_visualize=True, ph2_root='/mnt/disk4/namnp/GSTransUNet/PH2/PH2Dataset', ddti_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1', montgomery_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Montgomery', glas_root='/mnt/disk4/namnp/Pathology/GlaS/Warwick_QU_Dataset', tn3k_root='/mnt/disk4/namnp/GSTransUNet/Ultrasound/TN3K/tn3k', isic_root='/mnt/disk4/namnp/GSTransUNet/ISIC2017', shenzhen_root='/mnt/disk4/namnp/GSTransUNet/ChestX-ray/Shenzhen', crag_root='/mnt/disk4/namnp/Pathology/CRAG', glas_split='all', fold=None, ph2_test=False, w=224, h=224, output_class=2, num_workers=8, deterministic=1, seed=1234)
+[08:08:38.419] UNet Phase-1 NO-ADAPT eval on ddti (ckpt history/UNET/tn3k/last_epoch_80.pth)
+[08:08:38.422] Test samples: 637
+[08:08:38.699] Loaded UNet checkpoint history/UNET/tn3k/last_epoch_80.pth (missing 0, unexpected 0)
+[08:08:51.426] UNET-NOADAPT ddti -> Dice 0.6620 | JAC 0.5580 | ACC 0.9290 | SEN 0.7313 | SPE 0.9586
+[08:08:51.426] Testing process completed.
