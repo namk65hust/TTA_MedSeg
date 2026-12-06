@@ -1,4 +1,4 @@
-﻿import os
+import os
 import random
 import json
 
@@ -9,7 +9,6 @@ from torch.utils import data
 from torchvision import transforms
 
 from utils.sampler import TwoStreamBatchSampler
-from utils.paths import data_path
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
@@ -1070,279 +1069,102 @@ class MyMMWHS3DTestDataSet_seg(data.Dataset):
 
 
 def get_data(args):
-    data_str = args.data.lower()
-    if 'mmwhs' in data_str:
-        root = getattr(args, 'mmwhs_root', data_path('MMWHS/npy'))
-        nc = args.output_class
-        if 'ctsrc' in data_str:                                     # CT as SOURCE (reverse dir): train ct_train, val/test ct_val
-            train_dataset = MyMMWHSDataSet_seg(root, 'ct_train', crop_size=(args.w, args.h), n_classes=nc, augment=True)
-            val_dataset = MyMMWHSValDataSet_seg(root, 'ct_val', crop_size=(args.w, args.h), n_classes=nc)
-            test_dataset = MyMMWHSTestDataSet_seg(root, 'ct_val', crop_size=(args.w, args.h), n_classes=nc)
-            return {
-                'trainloader': data.DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True, drop_last=True,
-                                               num_workers=args.num_workers, pin_memory=True),
-                'valloader': data.DataLoader(val_dataset, batch_size=1, shuffle=False,
-                                             num_workers=args.num_workers, pin_memory=True),
-                'testloader': data.DataLoader(test_dataset, batch_size=1, shuffle=False,
-                                              num_workers=args.num_workers, pin_memory=True),
-            }
-        if '3d' in data_str:                                        # 3D volumetric target test (NIfTI)
-            nii_root = getattr(args, 'mmwhs_nii_root', data_path('MMWHS/test_nii'))
-            mod = 'mr' if 'mr' in data_str else 'ct'
-            test_dataset = MyMMWHS3DTestDataSet_seg(nii_root, crop_size=(args.w, args.h), modality=mod)
-            testloader = data.DataLoader(test_dataset, batch_size=getattr(args, 'tta_batch_slices', 1),
-                                         shuffle=False, num_workers=args.num_workers, pin_memory=True)
-            return {'trainloader': None, 'valloader': None, 'testloader': testloader}
-        if 'ct' in data_str:                                        # target test (CT)
-            test_dataset = MyMMWHSTestDataSet_seg(root, 'ct_val', crop_size=(args.w, args.h), n_classes=nc)
-            testloader = data.DataLoader(test_dataset, batch_size=1, shuffle=False,
-                                         num_workers=args.num_workers, pin_memory=True)
-            return {'trainloader': None, 'valloader': None, 'testloader': testloader}
-        train_dataset = MyMMWHSDataSet_seg(root, 'mr_train', crop_size=(args.w, args.h), n_classes=nc, augment=True)
-        val_dataset = MyMMWHSValDataSet_seg(root, 'mr_val', crop_size=(args.w, args.h), n_classes=nc)
-        test_dataset = MyMMWHSTestDataSet_seg(root, 'mr_val', crop_size=(args.w, args.h), n_classes=nc)
-        return {
-            'trainloader': data.DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True, drop_last=True,
-                                           num_workers=args.num_workers, pin_memory=True),
-            'valloader': data.DataLoader(val_dataset, batch_size=1, shuffle=False,
-                                         num_workers=args.num_workers, pin_memory=True),
-            'testloader': data.DataLoader(test_dataset, batch_size=1, shuffle=False,
-                                          num_workers=args.num_workers, pin_memory=True),
-        }
-    if 'ph' in data_str:
-        ph2_root = getattr(args, 'ph2_root', None)
-        if ph2_root is None:
-            raise ValueError('args.ph2_root is required when args.data is PH2')
-        test_dataset = MyTestPH2DataSet_seg(
-            ph2_root,
-            None,
-            crop_size=(args.w, args.h),
-            fold=getattr(args, 'fold', None),
-        )
-        testloader = data.DataLoader(
-            test_dataset,
-            batch_size=1,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-        )
-        return {'trainloader': None, 'valloader': None, 'testloader': testloader}
+    """Build the source splits or a target-only loader at the requested resolution."""
+    name = args.data.lower()
+    size = (args.w, args.h)
+    loader_options = dict(num_workers=args.num_workers, pin_memory=True)
+    fold = getattr(args, 'fold', None)
 
-    if 'ddti' in data_str:
-        ddti_root = getattr(args, 'ddti_root', None)
-        if ddti_root is None:
-            raise ValueError('args.ddti_root is required when args.data is DDTI')
-        test_dataset = MyTestDDTIDataSet_seg(
-            ddti_root,
-            None,
-            crop_size=(args.w, args.h),
-            fold=getattr(args, 'fold', None),
-        )
-        testloader = data.DataLoader(
-            test_dataset,
-            # honour --tta_batch_slices (default 1) so the TTA batch-size ablation
-            # can run on this 2D target too; the evaluator already loops over B.
-            batch_size=getattr(args, 'tta_batch_slices', 1),
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-        )
-        return {'trainloader': None, 'valloader': None, 'testloader': testloader}
+    def target(dataset, batch_size=1):
+        return dict(trainloader=None, valloader=None,
+                    testloader=data.DataLoader(dataset, batch_size=batch_size, **loader_options))
 
-    if 'crag' in data_str:
-        crag_root = getattr(args, 'crag_root', None)
-        if crag_root is None:
-            raise ValueError('args.crag_root is required when args.data is CRAG')
-        train_dataset = MyCRAGDataSet_seg(crag_root, crop_size=(args.w, args.h), split='train')
-        val_dataset = MyCRAGValDataSet_seg(crag_root, crop_size=(args.w, args.h))
-        test_dataset = MyCRAGTestDataSet_seg(crag_root, crop_size=(args.w, args.h))
-        trainloader = data.DataLoader(
-            train_dataset, batch_size=args.batch_size, shuffle=True,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        valloader = data.DataLoader(
-            val_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': trainloader, 'valloader': valloader, 'testloader': testloader}
+    def source(train, val, test, *, drop_last=False, sampler=None):
+        if sampler is None:
+            train_loader = data.DataLoader(train, batch_size=args.batch_size, shuffle=True,
+                                           drop_last=drop_last, **loader_options)
+        else:
+            train_loader = data.DataLoader(train, batch_sampler=sampler, **loader_options)
+        return dict(trainloader=train_loader, valloader=data.DataLoader(val, **loader_options),
+                    testloader=data.DataLoader(test, **loader_options))
 
-    if 'glas' in data_str:
-        glas_root = getattr(args, 'glas_root', None)
-        if glas_root is None:
-            raise ValueError('args.glas_root is required when args.data is GlaS')
-        test_dataset = MyTestGlaSDataSet_seg(
-            glas_root,
-            crop_size=(args.w, args.h),
-            split=getattr(args, 'glas_split', 'all'),
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': None, 'valloader': None, 'testloader': testloader}
+    if 'mmwhs' in name:
+        modality = 'ct' if 'ct' in name else 'mr'
+        if '3d' in name:
+            test = MyMMWHS3DTestDataSet_seg(args.mmwhs_nii_root, crop_size=size, modality=modality)
+            return target(test, getattr(args, 'tta_batch_slices', 1))
+        opts = dict(crop_size=size, n_classes=args.output_class)
+        root = args.mmwhs_root
+        split = modality + '_val'
+        test = MyMMWHSTestDataSet_seg(root, split, **opts)
+        if modality == 'ct' and 'ctsrc' not in name:
+            return target(test)
+        train = MyMMWHSDataSet_seg(root, modality + '_train', augment=True, **opts)
+        return source(train, MyMMWHSValDataSet_seg(root, split, **opts), test, drop_last=True)
 
-    if 'tn3k' in data_str:
-        tn3k_root = getattr(args, 'tn3k_root', None)
-        if tn3k_root is None:
-            raise ValueError('args.tn3k_root is required when args.data is TN3K')
+    if 'ph' in name:
+        return target(MyTestPH2DataSet_seg(args.ph2_root, crop_size=size, fold=fold))
+    if 'ddti' in name:
+        return target(MyTestDDTIDataSet_seg(args.ddti_root, crop_size=size, fold=fold),
+                      getattr(args, 'tta_batch_slices', 1))
+    if 'glas' in name:
+        return target(MyTestGlaSDataSet_seg(args.glas_root, crop_size=size, split=getattr(args, 'glas_split', 'all')))
+    if 'ircad' in name or '3d' in name:
+        test = MyTest3DIRCADbDataSet_seg(args.ircad_root, crop_size=size, fold=fold,
+                                         liver_only=getattr(args, 'ircad_liver_only', True))
+        return target(test, getattr(args, 'tta_batch_slices', 1))
+    if 'mont' in name:
+        return target(MyTestMontgomeryDataSet_seg(args.montgomery_root, crop_size=size, fold=fold))
 
-        train_dataset = torch.utils.data.ConcatDataset([
-            MyTN3KDataSet_seg(tn3k_root, crop_size=(args.w, args.h), split='train'),
-            MyTN3KDataSet_seg(tn3k_root, crop_size=(args.w, args.h), split='test'),
+    if 'crag' in name:
+        root = args.crag_root
+        return source(MyCRAGDataSet_seg(root, crop_size=size), MyCRAGValDataSet_seg(root, crop_size=size),
+                      MyCRAGTestDataSet_seg(root, crop_size=size))
+    if 'tn3k' in name:
+        root = args.tn3k_root
+        train = data.ConcatDataset([MyTN3KDataSet_seg(root, crop_size=size, split=split)
+                                    for split in ('train', 'test')])
+        return source(train, MyTN3KValDataSet_seg(root, crop_size=size), MyTN3KTestDataSet_seg(root, crop_size=size))
+    if 'lits' in name:
+        root = args.lits_root
+        opts = dict(crop_size=size, val_mod=args.lits_val_mod, mask_target=args.lits_mask)
+        train = MyLiTSDataSet_seg(root, empty_frac=args.lits_empty_frac, **opts)
+        return source(train, MyLiTSValDataSet_seg(root, **opts), MyLiTSTestDataSet_seg(root, **opts), drop_last=True)
+    if 'shenzhen' in name or name == 'sz' or 'sz-cxr' in name:
+        root = args.shenzhen_root
+        opts = dict(crop_size=size, val_mod=args.sz_val_mod)
+        return source(MyShenzhenDataSet_seg(root, **opts), MyShenzhenValDataSet_seg(root, **opts),
+                      MyShenzhenTestDataSet_seg(root, **opts), drop_last=True)
+    if 'isic' in name:
+        # Preserve the two-stream ISIC sampler used by the TransUNet source trainer.
+        root = args.isic_root
+        def stream(label):
+            return data.ConcatDataset([MyDataSet_seg(root, crop_size=size, label=label, split=split)
+                                       for split in ('train', 'test')])
+
+        labeled = stream(True)
+        unlabeled = stream(False)
+        train = data.ConcatDataset([labeled, unlabeled])
+        sampler = TwoStreamBatchSampler(range(len(labeled)), range(len(labeled), len(train)),
+                                        args.batch_size, args.batch_size // 2)
+        return source(train, MyValDataSet_seg(root, crop_size=size), MyTestDataSet_seg(root, crop_size=size),
+                      sampler=sampler)
+    raise ValueError(f'Unknown dataset: {args.data}')
+
+
+def supervised_loaders(args):
+    """Fully-supervised source loaders. ISIC's get_data is semi-supervised (half the
+    batch is an all-ones dummy mask), so build a clean labeled ISIC loader; the other
+    datasets are already fully supervised in get_data."""
+    if 'isic' in args.data.lower():
+        train_ds = data.ConcatDataset([
+            MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='train'),
+            MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='test'),
         ])
-        val_dataset = MyTN3KValDataSet_seg(tn3k_root, crop_size=(args.w, args.h))
-        test_dataset = MyTN3KTestDataSet_seg(tn3k_root, crop_size=(args.w, args.h))
-
-        trainloader = data.DataLoader(
-            train_dataset,
-            batch_size=args.batch_size,
-            shuffle=True,
-            num_workers=args.num_workers,
-            pin_memory=True,
-        )
-        valloader = data.DataLoader(
-            val_dataset,
-            batch_size=1,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-        )
-        testloader = data.DataLoader(
-            test_dataset,
-            batch_size=1,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-        )
-        return {'trainloader': trainloader, 'valloader': valloader, 'testloader': testloader}
-
-    if 'ircad' in data_str or '3d' in data_str:
-        ircad_root = getattr(args, 'ircad_root', None)
-        if ircad_root is None:
-            raise ValueError('args.ircad_root is required when args.data is 3D-IRCADb')
-        test_dataset = MyTest3DIRCADbDataSet_seg(
-            ircad_root,
-            crop_size=(args.w, args.h),
-            fold=getattr(args, 'fold', None),
-            liver_only=getattr(args, 'ircad_liver_only', True),
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=getattr(args, 'tta_batch_slices', 1), shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': None, 'valloader': None, 'testloader': testloader}
-
-    if 'lits' in data_str:
-        lits_root = getattr(args, 'lits_root', None)
-        if lits_root is None:
-            raise ValueError('args.lits_root is required when args.data is LiTS')
-        val_mod = getattr(args, 'lits_val_mod', 10)
-        empty_frac = getattr(args, 'lits_empty_frac', 0.2)
-        mask_target = getattr(args, 'lits_mask', 'liver')
-        train_dataset = MyLiTSDataSet_seg(
-            lits_root, crop_size=(args.w, args.h), split='train',
-            empty_frac=empty_frac, val_mod=val_mod, mask_target=mask_target,
-        )
-        val_dataset = MyLiTSValDataSet_seg(
-            lits_root, crop_size=(args.w, args.h), val_mod=val_mod, mask_target=mask_target,
-        )
-        test_dataset = MyLiTSTestDataSet_seg(
-            lits_root, crop_size=(args.w, args.h), val_mod=val_mod, mask_target=mask_target,
-        )
-        trainloader = data.DataLoader(
-            train_dataset, batch_size=args.batch_size, shuffle=True, drop_last=True,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        valloader = data.DataLoader(
-            val_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': trainloader, 'valloader': valloader, 'testloader': testloader}
-
-    if 'montgomery' in data_str or 'mont' in data_str:
-        mont_root = getattr(args, 'montgomery_root', None)
-        if mont_root is None:
-            raise ValueError('args.montgomery_root is required when args.data is Montgomery')
-        test_dataset = MyTestMontgomeryDataSet_seg(
-            mont_root, crop_size=(args.w, args.h), fold=getattr(args, 'fold', None),
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': None, 'valloader': None, 'testloader': testloader}
-
-    if 'shenzhen' in data_str or data_str == 'sz' or 'sz-cxr' in data_str:
-        sz_root = getattr(args, 'shenzhen_root', None)
-        if sz_root is None:
-            raise ValueError('args.shenzhen_root is required when args.data is Shenzhen')
-        val_mod = getattr(args, 'sz_val_mod', 10)
-        train_dataset = MyShenzhenDataSet_seg(sz_root, crop_size=(args.w, args.h), split='train', val_mod=val_mod)
-        val_dataset = MyShenzhenValDataSet_seg(sz_root, crop_size=(args.w, args.h), val_mod=val_mod)
-        test_dataset = MyShenzhenTestDataSet_seg(sz_root, crop_size=(args.w, args.h), val_mod=val_mod)
-        trainloader = data.DataLoader(
-            train_dataset, batch_size=args.batch_size, shuffle=True, drop_last=True,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        valloader = data.DataLoader(
-            val_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        testloader = data.DataLoader(
-            test_dataset, batch_size=1, shuffle=False,
-            num_workers=args.num_workers, pin_memory=True,
-        )
-        return {'trainloader': trainloader, 'valloader': valloader, 'testloader': testloader}
-
-    if 'isic' not in data_str:
-        raise ValueError(f"Exp-TransUNet supports ISIC, PH2, DDTI, TN3K, CRAG, GlaS, LiTS, 3D-IRCADb, Shenzhen, and Montgomery, got args.data={args.data}")
-
-    train_dataset_label = torch.utils.data.ConcatDataset([
-        MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='train'),
-        MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='test'),
-    ])
-    train_dataset_unlabel = torch.utils.data.ConcatDataset([
-        MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), label=False, split='train'),
-        MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), label=False, split='test'),
-    ])
-    train_dataset = torch.utils.data.ConcatDataset([train_dataset_label, train_dataset_unlabel])
-    labeled_count = len(train_dataset_label)
-    unlabeled_count = len(train_dataset_unlabel)
-    labeled_idxs = list(range(labeled_count))
-    unlabeled_idxs = list(range(labeled_count, labeled_count + unlabeled_count))
-    batch_sampler = TwoStreamBatchSampler(
-        labeled_idxs, unlabeled_idxs, args.batch_size, int(args.batch_size / 2)
-    )
-    val_dataset = MyValDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
-    test_dataset = MyTestDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
-
-    trainloader = data.DataLoader(
-        train_dataset,
-        batch_sampler=batch_sampler,
-        num_workers=args.num_workers,
-        pin_memory=True,
-    )
-    valloader = data.DataLoader(
-        val_dataset,
-        batch_size=1,
-        shuffle=False,
-        num_workers=args.num_workers,
-        pin_memory=True,
-    )
-    testloader = data.DataLoader(
-        test_dataset,
-        batch_size=1,
-        shuffle=False,
-        num_workers=args.num_workers,
-        pin_memory=True,
-    )
-
-    return {'trainloader': trainloader, 'valloader': valloader, 'testloader': testloader}
+        val_ds = MyValDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
+        train = data.DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=True,
+                           num_workers=args.num_workers, pin_memory=True)
+        val = data.DataLoader(val_ds, batch_size=1, shuffle=False, num_workers=args.num_workers, pin_memory=True)
+        return train, val
+    loaders = get_data(args)
+    return loaders['trainloader'], loaders['valloader']

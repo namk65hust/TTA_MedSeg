@@ -1,13 +1,9 @@
-﻿import argparse
+import argparse
 import logging
 import os
-import random
-import sys
-import importlib.util
 
 import numpy as np
 import torch
-import torch.backends.cudnn as cudnn
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
@@ -16,22 +12,12 @@ from tensorboardX import SummaryWriter
 
 
 from dataset import get_data
-from utils.runtime import random_resize
+from utils.runtime import random_resize, set_seed, setup_logger
 from utils.validate import val_mode_seg, val_mode_seg_multi_scale_transunet
-from utils.paths import data_path, vit_npz_path
+from utils.paths import add_data_paths, vit_npz_path
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_DIR = os.path.join(ROOT_DIR, 'model')
-if MODEL_DIR not in sys.path:
-    sys.path.insert(0, MODEL_DIR)
-
-from networks.vit_seg_modeling import CONFIGS as CONFIGS_ViT_seg
-from networks.vit_seg_modeling import VisionTransformer as ViT_seg
-
-_utils_spec = importlib.util.spec_from_file_location('transunet_model_utils', os.path.join(MODEL_DIR, 'utils.py'))
-_model_utils = importlib.util.module_from_spec(_utils_spec)
-_utils_spec.loader.exec_module(_model_utils)
-DiceLoss = _model_utils.DiceLoss
+from model.backbone import build_model
+from model.utils import DiceLoss
 
 
 def _is_lits(args):
@@ -42,53 +28,9 @@ def _weighted_sample_mean(values, weights):
     return torch.sum(values * weights) / torch.clamp(torch.sum(weights), min=1e-6)
 
 
-def set_seed(seed, deterministic=True):
-    if deterministic:
-        cudnn.benchmark = False
-        cudnn.deterministic = True
-    else:
-        cudnn.benchmark = True
-        cudnn.deterministic = False
-
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed(seed)
-
-
-def setup_logger(snapshot_path):
-    os.makedirs(snapshot_path, exist_ok=True)
-    logging.basicConfig(
-        filename=os.path.join(snapshot_path, 'log.txt'),
-        level=logging.INFO,
-        format='[%(asctime)s.%(msecs)03d] %(message)s',
-        datefmt='%H:%M:%S',
-        force=True,
-    )
-    logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
-
-
-def build_model(args):
-    config_vit = CONFIGS_ViT_seg[args.vit_name]
-    config_vit.n_classes = args.output_class
-    config_vit.n_skip = args.n_skip
-    if args.pretrained_npz:
-        config_vit.pretrained_path = args.pretrained_npz
-    if args.vit_name.find('R50') != -1:
-        config_vit.patches.grid = (int(args.w / args.vit_patches_size), int(args.h / args.vit_patches_size))
-
-    model = ViT_seg(config_vit, img_size=args.w, num_classes=config_vit.n_classes).cuda()
-    if args.load_imagenet_pretrain:
-        logging.info('Loading pretrained weights from {}'.format(config_vit.pretrained_path))
-        model.load_from(weights=np.load(config_vit.pretrained_path))
-        logging.info('Load Pre-trained Model Finish!')
-    return model
-
-
-
 def train(args):
     set_seed(args.seed, deterministic=bool(args.deterministic))
-    snapshot_path = os.path.join(ROOT_DIR, 'history', args.exp_name)
+    snapshot_path = args.output_dir
     setup_logger(snapshot_path)
     logging.info(str(args))
     logging.info('Stage 1: TransUNet segmentation-only on {}'.format(args.data))
@@ -207,22 +149,15 @@ def train(args):
 
 def get_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--exp_name', type=str, required=True)
-    parser.add_argument('--data', type=str, default='isic')
+    add_data_paths(parser)
+    parser.add_argument('--output_dir', required=True, help='New output directory; must not already exist')
+    parser.add_argument('--data', default='isic', choices=['isic', 'tn3k', 'shenzhen', 'crag', 'lits', 'mmwhs_mr', 'mmwhs_ctsrc'])
     parser.add_argument('--random_resize', action='store_true')
-    parser.add_argument('--isic_root', type=str, default=data_path('GSTransUNet/ISIC2017'))
-    parser.add_argument('--tn3k_root', type=str, default=data_path('GSTransUNet/Ultrasound/TN3K/tn3k'))
-    parser.add_argument('--crag_root', type=str, default=data_path('Pathology/CRAG'))
-    parser.add_argument('--glas_root', type=str, default=data_path('Pathology/GlaS/Warwick_QU_Dataset'))
-    parser.add_argument('--lits_root', type=str, default=data_path('GSTransUNet/LITS'))
-    parser.add_argument('--ircad_root', type=str, default=data_path('GSTransUNet/3D-IRCADB'))
     parser.add_argument('--lits_empty_frac', type=float, default=0.2)
     parser.add_argument('--lits_val_mod', type=int, default=10)
     parser.add_argument('--lits_mask', choices=['liver', 'tumor'], default='liver')
     parser.add_argument('--lits_empty_weight', type=float, default=None)
     parser.add_argument('--ircad_liver_only', action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument('--shenzhen_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Shenzhen'))
-    parser.add_argument('--montgomery_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Montgomery'))
     parser.add_argument('--sz_val_mod', type=int, default=10)
     parser.add_argument('--w', type=int, default=224)
     parser.add_argument('--h', type=int, default=224)
@@ -256,6 +191,3 @@ def get_args():
 
 if __name__ == '__main__':
     train(get_args())
-
-
-

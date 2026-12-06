@@ -1,35 +1,17 @@
-"""Preparation-phase training for the ResNet50-UNet (PrepUNet).
-
-The UNet counterpart of train_prep.py. Warm-starts from a UNet Phase-1 checkpoint
-(history/UNET/<src>/last_epoch_80.pth) and jointly trains:
-    L = L_seg(0.5CE+0.5Dice)
-        + consistency_weight * L_dual-consistency(SDF<->seg)   (ramped)
-        + args.consis_weight  * L_SDF
-        + args.lambda_global  * L_global   (heteroscedastic descriptors)
-        + args.lambda_trans   * L_transform (appearance-invariance / geo-equivariance)
-AMP + gradient clipping + per-term logging + source val. After training it runs a
-no-adaptation cross-domain evaluation on the matched target and logs target Dice,
-so it is directly comparable to the UNet phase-1 no-adapt numbers. Saves to
-history/UNET_PREP/<data>/. No target labels used in training.
-
-Source->target map: isic->ph2, tn3k->ddti, shenzhen->montgomery, crag->glas.
-"""
+"""Prepare the source ResNet50-UNet with distance and descriptor supervision."""
 import argparse
-import copy
 import logging
 import os
-import sys
 
 import numpy as np
 import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, ConcatDataset
+from dataset import supervised_loaders
+from train_prep import infer_is_rgb, evaluate_target
 from torch.nn.modules.loss import CrossEntropyLoss
-from torch.cuda.amp import autocast, GradScaler
+from torch.amp import autocast, GradScaler
 
-from dataset import get_data
-from utils.runtime import random_resize
-from utils.validate import val_mode_seg, val_mode_seg_multi_scale_transunet
+from utils.runtime import random_resize, set_seed, setup_logger
+from utils.validate import val_mode_seg
 from utils.global_descriptors import compute_gt_descriptors, resolve_active
 from utils.transform_consistency import TransformConsistency
 from utils.prep_losses import (
@@ -37,39 +19,14 @@ from utils.prep_losses import (
     global_descriptor_loss, aggregate_total_loss,
 )
 from utils.learning_rate import get_current_consistency_weight
-from train_transunet import set_seed, ROOT_DIR, MODEL_DIR, DiceLoss
-from utils.paths import data_path
+from model.utils import DiceLoss
+from utils.paths import add_data_paths
 
-if MODEL_DIR not in sys.path:
-    sys.path.insert(0, MODEL_DIR)
-from networks.unet import ResNet50UNet
-from networks.prep_unet import PrepUNet, SegOnly
-
-SRC2TGT = {'isic': 'ph2', 'tn3k': 'ddti', 'shenzhen': 'montgomery', 'crag': 'glas'}
-
-
-def infer_is_rgb(data):
-    d = data.lower()
-    return ('isic' in d) or ('ph' in d) or ('crag' in d) or ('glas' in d)
-
-
-def supervised_loaders(args):
-    if 'isic' in args.data.lower():
-        import dataset as ds
-        train_ds = ConcatDataset([
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='train'),
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='test'),
-        ])
-        val_ds = ds.MyValDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
-        return (DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=True,
-                           num_workers=args.num_workers, pin_memory=True),
-                DataLoader(val_ds, batch_size=1, shuffle=False, num_workers=args.num_workers, pin_memory=True))
-    loaders = get_data(args)
-    return loaders['trainloader'], loaders['valloader']
-
+from model.networks.unet import ResNet50UNet
+from model.networks.prep_unet import PrepUNet, SegOnly
 
 def load_unet_stage1(base, path):
-    ckpt = torch.load(path, map_location='cpu')
+    ckpt = torch.load(path, map_location='cpu', weights_only=True)
     if isinstance(ckpt, dict) and 'state_dict' in ckpt:
         ckpt = ckpt['state_dict']
     elif isinstance(ckpt, dict) and 'model' in ckpt:
@@ -78,31 +35,10 @@ def load_unet_stage1(base, path):
     logging.info('UNet stage-1 warm-start: {} (missing {}, unexpected {})'.format(path, len(missing), len(unexpected)))
 
 
-def evaluate_target(args, model, snapshot_path):
-    tgt = args.target_data or SRC2TGT.get(args.data)
-    if not tgt:
-        logging.info('No target mapping for {}; skip cross-domain eval.'.format(args.data))
-        return
-    tgt_args = copy.copy(args)
-    tgt_args.data = tgt
-    if 'ph' in tgt.lower():
-        tgt_args.ph2_test = True
-    logging.info('=== Cross-domain NO-ADAPT eval on target: {} ==='.format(tgt))
-    testloader = get_data(tgt_args)['testloader']
-    logging.info('Target test samples: {}'.format(len(testloader.dataset)))
-    m = val_mode_seg_multi_scale_transunet(
-        tgt_args, testloader, SegOnly(model), os.path.join(snapshot_path, 'target_{}'.format(tgt)), visualize=False)
-    logging.info('PREP-UNET TARGET {} -> Dice {:.4f} | JAC {:.4f} | ACC {:.4f} | SEN {:.4f} | SPE {:.4f}'.format(
-        tgt, float(np.mean(m[1])), float(np.mean(m[4])), float(np.mean(m[0])), float(np.mean(m[2])), float(np.mean(m[3]))))
-
-
 def train(args):
     set_seed(args.seed, deterministic=bool(args.deterministic))
-    snapshot_path = os.path.join(ROOT_DIR, 'history', 'UNET_PREP', args.data)
-    os.makedirs(snapshot_path, exist_ok=True)
-    logging.basicConfig(filename=os.path.join(snapshot_path, 'log.txt'), level=logging.INFO,
-                        format='[%(asctime)s.%(msecs)03d] %(message)s', datefmt='%H:%M:%S', force=True)
-    logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
+    snapshot_path = args.output_dir
+    setup_logger(snapshot_path)
     logging.info(str(args))
     active = resolve_active(args.descriptors if args.descriptors != 'all' else None)
     is_rgb = args.rgb if args.rgb is not None else infer_is_rgb(args.data)
@@ -122,7 +58,7 @@ def train(args):
     dice_loss = DiceLoss(args.output_class)
     optimizer = torch.optim.SGD(model.parameters(), lr=args.base_lr,
                                 momentum=args.momentum, weight_decay=args.weight_decay)
-    scaler = GradScaler(enabled=bool(args.amp))
+    scaler = GradScaler('cuda', enabled=bool(args.amp))
     tc = TransformConsistency(n_classes=args.output_class, active=active, is_rgb=is_rgb,
                               appearance_strength=args.appearance_strength, appearance_p=args.appearance_p)
 
@@ -139,7 +75,7 @@ def train(args):
             images, labels = random_resize(args, images, labels)
             labels = labels.long()
 
-            with autocast(enabled=bool(args.amp)):
+            with autocast('cuda', enabled=bool(args.amp)):
                 out = model(images, mode='all')
                 seg, sdf, desc = out['seg'], out['sdf'], out['descriptors']
                 l_seg, l_ce, l_dice = segmentation_loss(seg, labels, ce_loss, dice_loss)
@@ -188,31 +124,23 @@ def train(args):
             torch.save(model.state_dict(), os.path.join(snapshot_path, 'prep_last_{}.pth'.format(epoch + 1)))
 
     logging.info('PrepUNet training on {} finished. best source-val dice {:.4f}'.format(args.data, best_val))
-    evaluate_target(args, model, snapshot_path)
+    if args.target_data:
+        evaluate_target(args, model, snapshot_path)
     logging.info('Done.')
 
 
 def get_args():
     p = argparse.ArgumentParser()
-    p.add_argument('--data', type=str, required=True, choices=['isic', 'tn3k', 'shenzhen', 'crag', 'mmwhs_mr', 'mmwhs_ct', 'mmwhs_ctsrc', 'lits'])
-    p.add_argument('--mmwhs_root', type=str, default=data_path('MMWHS/npy'))
+    add_data_paths(p)
+    p.add_argument('--output_dir', required=True, help='New output directory; must not already exist')
+    p.add_argument('--data', type=str, required=True, choices=['isic', 'tn3k', 'shenzhen', 'crag', 'mmwhs_mr', 'mmwhs_ctsrc', 'lits'])
     p.add_argument('--target_data', type=str, default='')
-    p.add_argument('--stage1_pth', type=str, default='', help='UNet phase-1 ckpt to warm-start (history/UNET/<src>/last_epoch_80.pth)')
+    p.add_argument('--stage1_pth', type=str, default='', help='Source segmentation checkpoint')
     p.add_argument('--random_resize', action='store_true')
-    p.add_argument('--isic_root', type=str, default=data_path('GSTransUNet/ISIC2017'))
-    p.add_argument('--ph2_root', type=str, default=data_path('GSTransUNet/PH2/PH2Dataset'))
-    p.add_argument('--ddti_root', type=str, default=data_path('GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1'))
-    p.add_argument('--tn3k_root', type=str, default=data_path('GSTransUNet/Ultrasound/TN3K/tn3k'))
-    p.add_argument('--crag_root', type=str, default=data_path('Pathology/CRAG'))
-    p.add_argument('--glas_root', type=str, default=data_path('Pathology/GlaS/Warwick_QU_Dataset'))
     p.add_argument('--glas_split', type=str, default='all')
-    p.add_argument('--shenzhen_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Shenzhen'))
-    p.add_argument('--lits_root', type=str, default=data_path('GSTransUNet/LITS'))
-    p.add_argument('--ircad_root', type=str, default=data_path('GSTransUNet/3D-IRCADB'))
     p.add_argument('--lits_val_mod', type=int, default=10)
     p.add_argument('--lits_empty_frac', type=float, default=0.2)
     p.add_argument('--lits_mask', type=str, default='liver')
-    p.add_argument('--montgomery_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Montgomery'))
     p.add_argument('--sz_val_mod', type=int, default=10)
     p.add_argument('--ph2_test', action='store_true')
     p.add_argument('--fold', type=int, default=None)

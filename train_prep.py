@@ -21,17 +21,15 @@ import argparse
 import copy
 import logging
 import os
-import sys
 
 import numpy as np
 import torch
-import torch.nn as nn
 from torch.nn.modules.loss import CrossEntropyLoss
-from torch.cuda.amp import autocast, GradScaler
+from torch.amp import autocast, GradScaler
 from tensorboardX import SummaryWriter
 
-from dataset import get_data
-from utils.runtime import random_resize
+from dataset import get_data, supervised_loaders
+from utils.runtime import random_resize, set_seed, setup_logger
 from utils.validate import val_mode_seg, val_mode_seg_multi_scale_transunet
 from utils.global_descriptors import compute_gt_descriptors, resolve_active
 from utils.transform_consistency import TransformConsistency, DEFAULT_GEOS
@@ -40,46 +38,11 @@ from utils.prep_losses import (
     global_descriptor_loss, aggregate_total_loss,
 )
 from utils.learning_rate import get_current_consistency_weight
-from train_transunet import build_model, set_seed, setup_logger, ROOT_DIR, MODEL_DIR, DiceLoss
-from utils.paths import data_path, vit_npz_path
+from model.backbone import build_config, build_model
+from model.utils import DiceLoss
+from utils.paths import add_data_paths, vit_npz_path
 
-if MODEL_DIR not in sys.path:
-    sys.path.insert(0, MODEL_DIR)
-from networks.vit_seg_modeling import CONFIGS as CONFIGS_ViT_seg
-from networks.prep_transunet import PrepTransUNet, SegOnly
-
-
-def prep_loaders(args):
-    """Fully-supervised source loaders for the preparation phase.
-
-    get_data's ISIC branch is semi-supervised: half of every batch is an
-    `label=False` stream whose 'mask' is the image thresholded (an all-ones dummy)
-    — wrong for supervised training. So for ISIC we build a clean labeled loader
-    (train+test, real masks). shenzhen/tn3k are already fully supervised in get_data.
-    """
-    if 'isic' in args.data.lower():
-        import dataset as ds
-        train_ds = torch.utils.data.ConcatDataset([
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='train'),
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='test'),
-        ])
-        val_ds = ds.MyValDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
-        trainloader = torch.utils.data.DataLoader(
-            train_ds, batch_size=args.batch_size, shuffle=True, drop_last=True,
-            num_workers=args.num_workers, pin_memory=True)
-        valloader = torch.utils.data.DataLoader(
-            val_ds, batch_size=1, shuffle=False, num_workers=args.num_workers, pin_memory=True)
-        return {'trainloader': trainloader, 'valloader': valloader, 'testloader': None}
-    return get_data(args)
-
-
-def build_config(args):
-    cfg = CONFIGS_ViT_seg[args.vit_name]
-    cfg.n_classes = args.output_class
-    cfg.n_skip = args.n_skip
-    if args.vit_name.find('R50') != -1:
-        cfg.patches.grid = (int(args.w / args.vit_patches_size), int(args.h / args.vit_patches_size))
-    return cfg
+from model.networks.prep_transunet import PrepTransUNet, SegOnly
 
 
 def infer_is_rgb(data):
@@ -95,7 +58,7 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_val):
 
 
 def load_checkpoint(path, model, optimizer=None, scaler=None, map_location='cpu'):
-    ckpt = torch.load(path, map_location=map_location)
+    ckpt = torch.load(path, map_location=map_location, weights_only=True)
     state = ckpt['model'] if isinstance(ckpt, dict) and 'model' in ckpt else ckpt
     missing, unexpected = model.load_state_dict(state, strict=False)
     logging.info('Loaded prep checkpoint {} (missing {}, unexpected {})'.format(
@@ -130,9 +93,26 @@ def evaluate_target(args, model, snapshot_path):
         float(np.mean(acc)), float(np.mean(sen)), float(np.mean(spe))))
 
 
+def load_stage1(model, path):
+    """Shape-tolerant load of a phase-1 checkpoint into the base VisionTransformer
+    (same convention as engine/test_tta: strip module., keep matching shapes)."""
+    ckpt = torch.load(path, map_location='cpu', weights_only=True)
+    if isinstance(ckpt, dict) and 'state_dict' in ckpt:
+        ckpt = ckpt['state_dict']
+    model_state = model.state_dict()
+    filtered = {}
+    for k, v in ckpt.items():
+        ck = k[7:] if k.startswith('module.') else k
+        if ck in model_state and tuple(model_state[ck].shape) == tuple(v.shape):
+            filtered[ck] = v
+    missing, unexpected = model.load_state_dict(filtered, strict=False)
+    logging.info('Stage-1 load: matched {} tensors, {} missing, {} unexpected'.format(
+        len(filtered), len(missing), len(unexpected)))
+
+
 def train(args):
     set_seed(args.seed, deterministic=bool(args.deterministic))
-    snapshot_path = os.path.join(ROOT_DIR, 'history', args.exp_name)
+    snapshot_path = args.output_dir
     setup_logger(snapshot_path)
     logging.info(str(args))
     active = resolve_active(args.descriptors)
@@ -140,14 +120,12 @@ def train(args):
     logging.info('Preparation training on {} | descriptors={} | rgb={} | amp={}'.format(
         args.data, active, is_rgb, bool(args.amp)))
 
-    loaders = prep_loaders(args)
-    trainloader, valloader = loaders['trainloader'], loaders['valloader']
+    trainloader, valloader = supervised_loaders(args)
     logging.info('train batches: {}, val samples: {}'.format(len(trainloader), len(valloader.dataset)))
 
     base = build_model(args)
     if args.stage1_pth:
-        from train_deynet import _load_stage1
-        _load_stage1(base, args.stage1_pth)
+        load_stage1(base, args.stage1_pth)
     cfg = build_config(args)
     model = PrepTransUNet(base, cfg, n_classes=args.output_class, active_descriptors=active,
                           gdm_trunk_dim=args.gdm_dim, gdm_dropout=args.gdm_dropout).cuda()
@@ -156,7 +134,7 @@ def train(args):
     dice_loss = DiceLoss(args.output_class)
     optimizer = torch.optim.SGD(model.parameters(), lr=args.base_lr,
                                 momentum=args.momentum, weight_decay=args.weight_decay)
-    scaler = GradScaler(enabled=bool(args.amp))
+    scaler = GradScaler('cuda', enabled=bool(args.amp))
     tc = TransformConsistency(n_classes=args.output_class, active=active, is_rgb=is_rgb,
                               geos=args.geos.split(',') if args.geos else DEFAULT_GEOS,
                               appearance_strength=args.appearance_strength,
@@ -181,7 +159,7 @@ def train(args):
             images, labels = random_resize(args, images, labels)
             labels = labels.long()
 
-            with autocast(enabled=bool(args.amp)):
+            with autocast('cuda', enabled=bool(args.amp)):
                 out = model(images, mode='all')
                 seg, sdf, desc = out['seg'], out['sdf'], out['descriptors']
                 l_seg, l_ce, l_dice = segmentation_loss(seg, labels, ce_loss, dice_loss)
@@ -272,28 +250,18 @@ def train(args):
 
 def get_args():
     p = argparse.ArgumentParser()
-    p.add_argument('--exp_name', type=str, required=True)
-    p.add_argument('--data', type=str, default='isic')
+    add_data_paths(p)
+    p.add_argument('--output_dir', required=True, help='New output directory; must not already exist')
+    p.add_argument('--data', default='isic', choices=['isic', 'tn3k', 'shenzhen', 'crag', 'lits', 'mmwhs_mr', 'mmwhs_ctsrc'])
     p.add_argument('--target_data', type=str, default='', help='target dataset for cross-domain eval after training')
     p.add_argument('--stage1_pth', type=str, default='', help='optional phase-1 checkpoint to warm-start the backbone')
     p.add_argument('--resume', type=str, default='', help='prep checkpoint to resume from')
     p.add_argument('--random_resize', action='store_true')
-    # data roots
-    p.add_argument('--isic_root', type=str, default=data_path('GSTransUNet/ISIC2017'))
-    p.add_argument('--ph2_root', type=str, default=data_path('GSTransUNet/PH2/PH2Dataset'))
-    p.add_argument('--ddti_root', type=str, default=data_path('GSTransUNet/Ultrasound/DDTI/2_preprocessed_data/stage1'))
-    p.add_argument('--tn3k_root', type=str, default=data_path('GSTransUNet/Ultrasound/TN3K/tn3k'))
-    p.add_argument('--crag_root', type=str, default=data_path('Pathology/CRAG'))
-    p.add_argument('--glas_root', type=str, default=data_path('Pathology/GlaS/Warwick_QU_Dataset'))
-    p.add_argument('--lits_root', type=str, default=data_path('GSTransUNet/LITS'))
-    p.add_argument('--ircad_root', type=str, default=data_path('GSTransUNet/3D-IRCADB'))
     p.add_argument('--lits_empty_frac', type=float, default=0.2)
     p.add_argument('--lits_val_mod', type=int, default=10)
     p.add_argument('--lits_mask', choices=['liver', 'tumor'], default='liver')
     p.add_argument('--lits_empty_weight', type=float, default=1.0)
     p.add_argument('--ircad_liver_only', action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument('--shenzhen_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Shenzhen'))
-    p.add_argument('--montgomery_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Montgomery'))
     p.add_argument('--sz_val_mod', type=int, default=10)
     p.add_argument('--ph2_test', action='store_true')
     p.add_argument('--fold', type=int, default=None)

@@ -1,61 +1,25 @@
-"""Phase-1 segmentation training with a pretrained ResNet50-UNet.
-
-Same recipe as the TransUNet Phase-1 (loss = 0.5*CE + 0.5*Dice, SGD + poly LR),
-but with a ResNet50-UNet (ImageNet-pretrained encoder). Trains on a source dataset
-and writes checkpoints to history/UNET/<data>/ (best_model.pth + last_epoch_N.pth),
-so the four source models live under one folder history/UNET/.
-
-Usage (one dataset):
-  CUDA_VISIBLE_DEVICES=0 python train_unet.py --data isic --epoch 80
-"""
+"""Train a ResNet50-UNet on source segmentation masks."""
 import argparse
 import logging
 import os
-import sys
 
 import numpy as np
 import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, ConcatDataset
 from torch.nn.modules.loss import CrossEntropyLoss
 
-from dataset import get_data
-from utils.runtime import random_resize
+from dataset import supervised_loaders
+from utils.runtime import random_resize, set_seed, setup_logger
 from utils.validate import val_mode_seg
-from train_transunet import set_seed, ROOT_DIR, MODEL_DIR, DiceLoss
-from utils.paths import data_path
+from model.utils import DiceLoss
+from utils.paths import add_data_paths
 
-if MODEL_DIR not in sys.path:
-    sys.path.insert(0, MODEL_DIR)
-from networks.unet import ResNet50UNet
-
-
-def supervised_loaders(args):
-    """Fully-supervised source loaders. ISIC's get_data is semi-supervised (half the
-    batch is an all-ones dummy mask), so build a clean labeled ISIC loader; the other
-    datasets are already fully supervised in get_data."""
-    if 'isic' in args.data.lower():
-        import dataset as ds
-        train_ds = ConcatDataset([
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='train'),
-            ds.MyDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h), split='test'),
-        ])
-        val_ds = ds.MyValDataSet_seg(args.isic_root, None, crop_size=(args.w, args.h))
-        train = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=True,
-                           num_workers=args.num_workers, pin_memory=True)
-        val = DataLoader(val_ds, batch_size=1, shuffle=False, num_workers=args.num_workers, pin_memory=True)
-        return train, val
-    loaders = get_data(args)
-    return loaders['trainloader'], loaders['valloader']
+from model.networks.unet import ResNet50UNet
 
 
 def train(args):
     set_seed(args.seed, deterministic=bool(args.deterministic))
-    snapshot_path = os.path.join(ROOT_DIR, 'history', 'UNET', args.data)
-    os.makedirs(snapshot_path, exist_ok=True)
-    logging.basicConfig(filename=os.path.join(snapshot_path, 'log.txt'), level=logging.INFO,
-                        format='[%(asctime)s.%(msecs)03d] %(message)s', datefmt='%H:%M:%S', force=True)
-    logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
+    snapshot_path = args.output_dir
+    setup_logger(snapshot_path)
     logging.info(str(args))
     logging.info('Phase-1 ResNet50-UNet (pretrained encoder) on {} -> {}'.format(args.data, snapshot_path))
 
@@ -113,15 +77,10 @@ def train(args):
 
 def get_args():
     p = argparse.ArgumentParser()
-    p.add_argument('--data', type=str, required=True, choices=['isic', 'tn3k', 'shenzhen', 'crag', 'mmwhs_mr', 'mmwhs_ct', 'mmwhs_ctsrc', 'lits'])
-    p.add_argument('--mmwhs_root', type=str, default=data_path('MMWHS/npy'))
+    add_data_paths(p)
+    p.add_argument('--output_dir', required=True, help='New output directory; must not already exist')
+    p.add_argument('--data', type=str, required=True, choices=['isic', 'tn3k', 'shenzhen', 'crag', 'mmwhs_mr', 'mmwhs_ctsrc', 'lits'])
     p.add_argument('--random_resize', action='store_true')
-    p.add_argument('--isic_root', type=str, default=data_path('GSTransUNet/ISIC2017'))
-    p.add_argument('--tn3k_root', type=str, default=data_path('GSTransUNet/Ultrasound/TN3K/tn3k'))
-    p.add_argument('--crag_root', type=str, default=data_path('Pathology/CRAG'))
-    p.add_argument('--shenzhen_root', type=str, default=data_path('GSTransUNet/ChestX-ray/Shenzhen'))
-    p.add_argument('--lits_root', type=str, default=data_path('GSTransUNet/LITS'))
-    p.add_argument('--ircad_root', type=str, default=data_path('GSTransUNet/3D-IRCADB'))
     p.add_argument('--lits_val_mod', type=int, default=10)
     p.add_argument('--lits_empty_frac', type=float, default=0.2)
     p.add_argument('--lits_mask', type=str, default='liver')

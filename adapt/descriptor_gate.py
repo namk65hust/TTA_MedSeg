@@ -1,4 +1,4 @@
-"""Descriptor-wise reliability gate for gated_global_descriptor_adaptor.
+"""Descriptor-wise reliability gate for Propose.
 
 Maps a small set of per-descriptor signals -> a reliability weight w_k in [0,1]
 (with hard invalidation -> 0). The gate is NOT trained on target data: a learned
@@ -78,18 +78,10 @@ class LearnedGate(nn.Module):
         return w
 
 
-def build_gate(prep_ckpt_path=None, heuristic_kwargs=None):
-    """Return (gate, source_str). Try to load a learned gate from the prep checkpoint
-    (key 'descriptor_gate'); else fall back to the heuristic gate."""
-    heuristic_kwargs = heuristic_kwargs or {}
-    if prep_ckpt_path:
-        try:
-            ckpt = torch.load(prep_ckpt_path, map_location='cpu')
-            state = ckpt.get('descriptor_gate') if isinstance(ckpt, dict) else None
-            if state is not None:
-                gate = LearnedGate()
-                gate.load_state_dict(state)
-                return gate, 'learned(from prep ckpt)'
-        except Exception:
-            pass
-    return HeuristicGate(**heuristic_kwargs), 'heuristic'
+def build_gate(checkpoint):
+    state = checkpoint.get('descriptor_gate')
+    if state is None:
+        return HeuristicGate()
+    gate = LearnedGate()
+    gate.load_state_dict(state)
+    return gate.eval()

@@ -1,0 +1,16 @@
+# Python 3.10, Linux, CUDA 12.8 wheels.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1+cu128
+torchvision==0.22.1+cu128
+numpy==1.26.4
+opencv-python-headless==4.7.0.72
+scipy<1.14
+scikit-image<0.24
+scikit-learn<1.6
+medpy
+SimpleITK
+ml-collections
+tensorboardX
+tensorboard
+Pillow<11
+tfrecord
