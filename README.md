@@ -1,6 +1,6 @@
 # [AAAI'27]Reliability-Aware Structural Test-Time Adaptation for Medcical Image Segmentation
 
-**Propose** adapts a prepared segmentation model to each unlabeled target image. A frozen teacher estimates shape descriptors and their uncertainty. A reliability gate weights the descriptors used to update the student's normalization parameters.
+Official Implementation of Reliability-Aware Structural Test-Time Adaptation for Medcical Image Segmentation, accepted in AAAI 2027.
 
 ## Installation
 
