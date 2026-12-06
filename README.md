@@ -11,7 +11,7 @@ python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 export GSTU_DATA_ROOT=/path/to/datasets
-export GSTU_VIT_NPZ=/path/to/R50+ViT-B_16.npz  # TransUNet source initialization
+export GSTU_VIT_NPZ=/path/to/R50+ViT-B_16.npz 
 ```
 
 Use the R50–ViT-B/16 weights from [TransUNet](https://github.com/Beckschen/TransUNet). ResNet50-UNet uses torchvision weights. Dataset paths relative to `GSTU_DATA_ROOT` are defined in [utils/paths.py](utils/paths.py).
