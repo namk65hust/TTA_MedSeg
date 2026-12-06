@@ -3,7 +3,7 @@
 🚀 Official implementation of **Reliability-Aware Structural Test-Time Adaptation for Medical Image Segmentation**, accepted at **AAAI 2027**.
 
 ⭐ If you find this work useful, please give this repository a star!
-
+## Propose Method
 [![Propose overview: source-domain preparation and reliability-aware test-time adaptation](assets/Overview.png)](assets/Overview.pdf)
 
 ## Installation
