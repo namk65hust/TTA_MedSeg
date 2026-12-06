@@ -1,4 +1,4 @@
-"""Evaluate a source-prepared model with episodic structural adaptation."""
+"""Run test-time adaptation on a target segmentation dataset."""
 import argparse
 import logging
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from adapt.baselines.setup import METHODS, build_baseline
 from adapt.descriptor_gate import build_gate
 from adapt.propose import StructuralAdapter
 from dataset import get_data
@@ -26,11 +27,14 @@ VOLUMES = ('3d-ircadb', 'mmwhs_ct3d', 'mmwhs_mr3d')
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--method', choices=('propose', *METHODS), default='propose')
+    parser.add_argument('--energy_checkpoint', type=Path, help='Source-trained energy model for PTEA')
+    parser.add_argument('--energy_patch_size', type=int, default=14)
     parser.add_argument('--arch', choices=['transunet', 'unet'], default='transunet')
     parser.add_argument('--data', choices=['ph2', 'ddti', 'montgomery', 'glas', *VOLUMES], required=True)
     parser.add_argument('--checkpoint', required=True, type=Path)
     parser.add_argument('--output_dir', required=True, type=Path)
-    parser.add_argument('--steps', type=int, default=5)
+    parser.add_argument('--steps', type=int)
     parser.add_argument('--lr', type=float, help='Override the target adaptation learning rate')
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--seed', type=int, default=1234)
@@ -42,6 +46,22 @@ def parse_args():
     parser.set_defaults(w=224, h=224, output_class=2, vit_patches_size=16,
                         pretrained_npz=None, load_imagenet_pretrain=False, ircad_liver_only=False)
     args = parser.parse_args()
+    if args.method == 'ptea' and args.energy_checkpoint is None:
+        parser.error('ptea requires --energy_checkpoint')
+    if args.method != 'ptea' and args.energy_checkpoint is not None:
+        parser.error('--energy_checkpoint applies only to ptea')
+    two_dimensional = args.data not in VOLUMES
+    lr, steps = 1e-5, 5
+    if args.method == 'grata' and two_dimensional:
+        steps = 1
+        if args.arch == 'unet':
+            lr = 1e-4
+    elif args.method == 'ptea' and args.arch == 'unet' and two_dimensional:
+        lr, steps = 1e-2, 10
+    elif args.method == 'propose' and args.arch == 'unet' and args.data in ('ddti', 'glas', 'montgomery'):
+        lr = 1e-4
+    args.lr = lr if args.lr is None else args.lr
+    args.steps = steps if args.steps is None else args.steps
     if args.steps < 1 or (args.lr is not None and args.lr <= 0):
         parser.error('--steps and --lr must be positive')
     return args
@@ -50,32 +70,33 @@ def parse_args():
 def evaluate(args):
     set_seed(args.seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    active = resolve_active(args.descriptors)
     is_unet = args.arch == 'unet'
-    if is_unet:
-        model = PrepUNet(ResNet50UNet(pretrained=False), active_descriptors=active,
-                         gdm_trunk_dim=args.gdm_dim)
+    base = ResNet50UNet(pretrained=False) if is_unet else build_model(args, device)
+    affine = ['bn'] if is_unet else ['ln', 'gn']
+    if args.method == 'propose':
+        active = resolve_active(args.descriptors)
+        options = dict(active_descriptors=active, gdm_trunk_dim=args.gdm_dim)
+        model = PrepUNet(base, **options) if is_unet else PrepTransUNet(base, build_config(args), **options)
+        checkpoint = torch.load(args.checkpoint, map_location='cpu', weights_only=True)
+        model.load_state_dict(checkpoint.get('model', checkpoint), strict=True)
+        gate = build_gate(checkpoint)
+        del checkpoint
+        adapter = StructuralAdapter(model.to(device), gate, affine_layers=affine,
+                                    is_rgb=infer_is_rgb(args.data), lr=args.lr, steps=args.steps, active=active,
+                                    keep_bn_stats=is_unet and args.data == 'ph2')
     else:
-        model = PrepTransUNet(build_model(args, device), build_config(args),
-                              active_descriptors=active, gdm_trunk_dim=args.gdm_dim)
-    checkpoint = torch.load(args.checkpoint, map_location='cpu', weights_only=True)
-    model.load_state_dict(checkpoint.get('model', checkpoint), strict=True)
-    gate = build_gate(checkpoint)
-    del checkpoint
+        adapter = build_baseline(args, base, device, affine)
     loader = get_data(args)['testloader']
     setup_logger(args.output_dir)
-    lr = args.lr or (1e-4 if is_unet and args.data in ('ddti', 'glas', 'montgomery') else 1e-5)
-    adapter = StructuralAdapter(model.to(device), gate, affine_layers=['bn'] if is_unet else ['ln', 'gn'],
-                                is_rgb=infer_is_rgb(args.data), lr=lr, steps=args.steps, active=active,
-                                keep_bn_stats=is_unet and args.data == 'ph2')
-    logging.info('Target=%s backbone=%s lr=%g steps=%d device=%s', args.data, args.arch, lr, args.steps, device)
+    logging.info('Method=%s target=%s backbone=%s lr=%g steps=%d device=%s',
+                 args.method, args.data, args.arch, args.lr, args.steps, device)
     volumes = {} if args.data in VOLUMES else None
     metrics = val_mode_seg_multi_scale_transunet(args, loader, adapter, args.output_dir,
                                                  visualize=False, collect_preds=volumes)
     for name, values in zip(('Accuracy', 'Dice', 'Sensitivity', 'Specificity', 'Jaccard'), metrics):
         logging.info('%s %.4f', name, np.mean(values))
     if volumes is not None:
-        compute_and_log_3d_metrics(volumes, args, logging, 'Structural TTA')
+        compute_and_log_3d_metrics(volumes, args, logging, args.method)
 
 
 if __name__ == '__main__':
