@@ -2,7 +2,7 @@
 
 🚀 Official implementation of **Reliability-Aware Structural Test-Time Adaptation for Medical Image Segmentation**, accepted at **AAAI 2027**.
 
-⭐ If you find this work useful, please consider giving this repository a star!
+⭐ If you find this work useful, please give this repository a star!
 ## Installation
 
 From the repository root, on Linux with Python 3.10 and a CUDA-capable GPU for training:
