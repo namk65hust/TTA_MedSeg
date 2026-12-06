@@ -1,8 +1,6 @@
 # [AAAI'27]Reliability-Aware Structural Test-Time Adaptation for Medcical Image Segmentation
 
-Official Implementation of Reliability-Aware Structural Test-Time Adaptation for Medcical Image Segmentation, accepted in AAAI 2027.
-
-**Propose** adapts a source-trained segmentation model to an unlabeled target image. A frozen teacher predicts shape descriptors and their uncertainty. A gate weights reliable descriptors when updating the student's normalization parameters. The release includes TENT, SAR, ShapeMoment, TASD, DeTTA, GraTA and PTEA on TransUNet and ResNet50-UNet.
+Official Implementation of Reliability-Aware Structural Test-Time Adaptation for Medcical Image Segmentation, accepted in AAAI 2027. If you find it useful, please give it a star.
 
 ## Installation
 
